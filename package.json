@@ -1,0 +1,32 @@
+{
+  "name": "@interchained/concierge-engine",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline deterministic conversational reasoning engine",
+  "type": "module",
+  "main": "./dist/engine.cjs",
+  "module": "./dist/engine.mjs",
+  "types": "./dist/engine.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/engine.d.ts",
+      "import": "./dist/engine.mjs",
+      "require": "./dist/engine.cjs"
+    }
+  },
+  "scripts": {
+    "test": "node --test test/engine.test.mjs",
+    "build": "node scripts/build.mjs"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "test",
+    "scripts",
+    "test-results.txt"
+  ],
+  "devDependencies": {
+    "typescript": "5.8.3"
+  }
+}

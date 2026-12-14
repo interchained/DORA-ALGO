@@ -1,0 +1,52 @@
+# Concierge Intelligence — engine-only integration handoff
+
+Version 1.0.0 | Interchained | compiled ES2022 ESM and CommonJS
+
+Public edition: the wording bank uses placeholders ({{conciergeNumber}}, {{businessName}}, {{hostName}}) where the original deployment's own details went; substitute your own before use. © INTERCHAINED LLC — licensed under GPLv3 (see LICENSE).
+
+This is a pure, synchronous conversational reasoning library. No UI, network, database, CRM adapter, speech recognition, LLM, outreach policy, contact permissions or API keys. The host application owns those concerns and all external effects. The supplied wording bank is source-editable and compiled into the engine.
+
+## Integration
+
+Import from `dist/engine.mjs` (ES modules) or use `require('./dist/engine.cjs')` (CommonJS). The TypeScript contract is `dist/engine.d.ts`. The host may also install the supplied npm tarball locally. Runtime dependencies: none. A modern ES2022 runtime is required.
+
+```js
+import { createSession, current, dispatch, exportRecord, replay, catalog }
+  from './dist/engine.mjs';
+
+let state = createSession('opaque-stable-session-id', {
+  guest: 'Jennifer', familiarity: 'cohost', concierge: 'unknown'
+});
+let suggestion = current(state); // initial opening
+state = dispatch(state, { type: 'used', token: suggestion.token });
+// Observe the actual response via operator UI or host classifier.
+state = dispatch(state, { type: 'observe', signal: 'new' });
+suggestion = current(state); // bridge through your co-host
+state = dispatch(state, { type: 'replace', token: suggestion.token });
+suggestion = current(state); // alternative wording; same objective
+state = dispatch(state, { type: 'used', token: suggestion.token });
+state = dispatch(state, { type: 'observe', signal: 'ready',
+  patch: { service: 'Highlights', stylist: 'Alex' } });
+suggestion = current(state); // establish timing
+console.log(suggestion.text, state.queue);
+console.log(exportRecord(state)); // data only, no writes
+```
+
+## Public contract
+
+- `createSession(seed, context?)`: initialize immutable-by-convention serializable state. Use a stable opaque unique session ID, not a guest's personal information.
+- `current(state)`: return the active script, its reasoning objective, reason, variant/cycle, and revision token; null when awaiting a response or closed.
+- `dispatch(state, event)`: returns a new state without mutating the input. `observe` supplies a typed guest signal and optional factual context patch; new signals rebuild the objective queue. `continue` resumes remaining objectives while reevaluating known context. `replace` rotates wording for the active objective only. `used` records delivery and waits for another observation; it does not imply guest agreement or a booking. `end` closes the session. Use the token from the latest `current` result with `replace`/`used`. Tokens are revision guards within a session, not authentication credentials.
+- `replay(seed, context, events)`: reconstruct state deterministically from an event stream. The host must persist the original seed/context/events and engine version for exact replay.
+- `catalog()`: lists all objectives and variant counts.
+- `exportRecord(state)`: produces a serializable snapshot for host integration, not a CRM write or booking confirmation.
+
+The host must supply trustworthy observations. It owns eligibility, compliance, termination policy, persistence, identity matching, actual booking verification and rendering. Never treat a suggested script or delivered wording as proof that a guest answered or accepted anything. A `completed` entry records an objective delivered by the operator, not guest comprehension. Session state is not a security boundary.
+
+## Deterministic behavior
+
+The planner routes observed signals to ordered objectives, suppresses redundant discovery using known facts, and interrupts the previous queue when a new signal arrives. Within an objective, a stable seed selects the starting variant; each replacement advances through the Cartesian product of compatible phrase sets. All variants within each objective are distinct before wrap. There are 21 objectives and 173 wording variants in total. This is finite compositional generation, not open-ended semantic inference; no cross-session uniqueness guarantee is made. Natural-language guest responses need to be classified by the host/operator. The library does not automatically listen or classify.
+
+## Build and verify
+
+The distribution is already compiled. For a rebuild, install TypeScript 5.8.3 (dev-only) or make it available on PATH, then run `npm run build`. Run `npm test` using Node.js 22 or compatible runtime. See `test-results.txt` for the verified test run. Tests cover routing, familiarity, fact suppression, queue interruption, full per-objective rotation, replay, state immutability and module parity. No finished-app integration or browser bundler test has been performed.
