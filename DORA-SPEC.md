@@ -1,0 +1,55 @@
+# DORA 1.1 · operator contract
+
+Interchained's reference implementation is Concierge Engine. The same version, seed, initial context, pack and ordered events must produce the same state and suggestion. Core execution is synchronous and offline with zero runtime dependencies. The host classifies speech, verifies facts, approves wording, controls contact permissions, persists records and performs every external action. No automatic communication, scheduling, clock, model, storage, or consent inference belongs in the engine.
+
+## Transition rules
+
+A new session starts active with an opening. Active exposes one suggestion. Awaiting exposes none, even when the queue has remaining work. Closed is terminal and rejects all events. Invalid transitions throw without changing the input.
+
+| Event | Allowed while open | Result |
+| --- | --- | --- |
+| observe | Active or awaiting | Apply one patch and resolve signals. Replan into active or awaiting. Done closes. |
+| replace | Active with matching token | Rotate the current objective, preserving history and facts. |
+| used | Active with matching token | Record delivery and await observation. Close and voicemail deliveries terminate. |
+| suspend | Nonempty queue | Save current intent, clear queue and await. |
+| resume | Empty queue and saved intent | Pop the newest intent and plan again against current facts. |
+| discard | Saved intent | Drop the newest saved intent without changing the foreground. |
+| end | Active or awaiting | Clear pending work and close. |
+
+Every accepted event increments the revision. Re-read the token after every event. Use a unique opaque seed per conversation. Tokens contain the seed and rendered text. Protect them like conversation records. They provide stale-action detection only. Hosts must serialize competing updates and trust only states they produced or replayed.
+
+### Choosing a plan
+
+An observation accepts a single signal or an array of one to 19 signals. Duplicate entries collapse. The first present signal in the following priority order wins regardless of input order.
+
+1. done, voicemail, notready, elsewhere, busy
+2. complaint, skeptic, recovery_requested, unknown
+3. booked, price, occasion, ready, timing, new, warm, start, continue
+
+Continue reevaluates the foreground. Price, skepticism, complaint, occasion, recovery requests and ambiguity can interrupt unfinished work after the opening. Unknown yields no suggestion. An interruption paired with ready or timing saves that booking intent in place of older work, except when unknown wins. Other new plans supersede saved work. A saved intent occurs at most once. Resume requires explicit operator action. A rejection or disengagement clears pending booking work. A later independent ready observation can start a new plan. Use done for immediate termination.
+
+For example, ready → price → skeptic saves ready and price. Deliver verification, resume price, deliver pricing guidance, then resume ready. If the host supplied a service during the interruption, the next discovery question skips service. If the host verified an appointment, booking discovery gives way to appointment support.
+
+## Evidence and corrections
+
+- The booked signal records a report even when another signal wins. It suppresses duplicate discovery without establishing a verified appointment. Only the host sets existingAppointment. Explicit false retracts a report even on the same turn. Omit this field when verification is unavailable.
+- History records deliveries. Completed suppresses repeated prompts until relevant facts change or a new price or complaint episode begins. Achieved reflects service, stylist, availability, known/provided concierge access and verified booking facts only. Declining access suppresses that offer without counting it as achieved. Clear stale strings with an empty string. Correct connected facts together.
+- The export adds appointmentReported and a decision snapshot containing revision, normalized observations, foreground intent, suspended intents, achieved and suppressed objectives. This snapshot describes the latest plan. Retain the original event stream for a full audit. No outcome, consent or actual revenue follows from script delivery.
+
+## Wording and compatibility
+
+Supply hostName, businessName, cohostName and conciergeNumber in the optional pack. The wording field maps objective IDs to 1–100 complete alternative lines. For example, use `{wording: {open: ['Hello{guest}, this is {{hostName}} from {{businessName}}.']}}`. Guest adds comma and name when present. Identity fields use double braces. Unknown placeholders, control characters and duplicate rendered alternatives fail validation. Rotate using replace. The host must review factual claims and permissions for every configured variant. A different industry should override all salon-specific lines. The objective vocabulary remains salon-oriented.
+
+The package name, entry points, single-signal forms and record schema remain available. New fields are additive. Previously ignored extra event fields and brace-bearing context strings are rejected. Wording, token format, booking semantics and resumed history attribution changed. Retain the exact old engine for in-flight sessions and historic replay. Never relabel old state or import a legacy booked flag as verified without checking the source. Begin new sessions on 1.1. No automatic migration.
+
+## Local verification
+
+Run `npm ci --ignore-scripts`, remove dist, then run `npm run build`, `npm test` and `npm run bench`. The recorded clean run used TypeScript 5.8.3, Node 24.24.0, Linux x64 on a virtual AMD EPYC 9V74. Each column reports warm p95 in ms for 5,000 individual calls after 1,000 warmups on the same ready state. Histories alternate price and complaint deliveries. Used includes fetching the token.
+
+| Delivered scripts | Observe price | Used | Current |
+| ---: | ---: | ---: | ---: |
+| 0 | 0.0055 | 0.0058 | 0.0009 |
+| 10 | 0.0062 | 0.0044 | 0.0015 |
+| 50 | 0.0068 | 0.0068 | 0.0008 |
+
+These are synthetic measurements. Copy cost grows with history and pack size. No live CRM, held-out conversation evaluation or universal latency guarantee is implied. The regression suite checks 173 default variants for unresolved braces and 32 seeds × 12 event prefixes in each module format. Human review of factual support remains separate.
