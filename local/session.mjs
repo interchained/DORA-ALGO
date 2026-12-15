@@ -95,7 +95,7 @@ function apply(s, input) {
     revision: state.revision,
     phase: state.phase,
   };
-  // Showing a recommendation never implies delivery. Used is an explicit action.
+  // Viewing a recommendation never records delivery. Replay only the recorded events.
   if (!opening) s.history.push(input);
   s.rows.push(row);
   s.steps.push(...pending);
@@ -435,8 +435,25 @@ export function createHost(store = memoryStore()) {
       persist(q.id, earlier, rev + 1, move);
       return withStore(earlier, q.id, rev + 1);
     }
-    if (q.op === 'act') {
-      apply(s, operatorInput(s, q.input));
+    if (q.op === 'act' || q.op === 'reply') {
+      // Resolve an answer against the question the guest saw, before advancing.
+      // Both events run on this private replay and share one durable write.
+      const input = operatorInput(s, q.input);
+      if (q.op === 'reply') {
+        check(
+          input.kind === 'text' &&
+            (input.text.trim() || q.input.signal || q.input.kind === 'answer'),
+          'Send a guest reply or choose an observation.',
+        );
+        const line = engine.current(s.state);
+        // Delivering either terminal line closes the engine. An incoming reply
+        // interrupts that ending. Only explicitly finishing can deliver it.
+        if (line && !['close', 'voicemail'].includes(line.objective)) {
+          apply(s, { kind: 'used' });
+          rev++;
+        }
+      }
+      apply(s, input);
       rev++;
     } else if (q.op === 'save') return save(s);
     else if (q.op === 'grade') grade(s, q.file);
@@ -468,7 +485,12 @@ export function createHost(store = memoryStore()) {
         acceptable: [],
       };
     } else throw Error('Unknown operation.');
-    persist(q.id, s, rev, q.op === 'grade' ? { kind: 'grade' } : null);
+    persist(
+      q.id,
+      s,
+      rev,
+      ['grade', 'reply'].includes(q.op) ? { kind: q.op } : null,
+    );
     return withStore(s, q.id, rev);
   }
   return receive;

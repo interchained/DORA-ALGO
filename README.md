@@ -12,7 +12,7 @@ For thread history and **Time travel**, stop any older daemon and launch **Start
 
 [Local server, terminal and API guide](local/README.md) · [Standalone evaluation lab](DORA-Eval-Lab.html)
 
-DORA Talk is an optional host. It saves unencrypted simulation records under your home folder. Use fictional data. Ordinary guest text is a note. Select an observation and provide only the facts you heard. Try **Ready** with Service set to **Cut**.
+DORA Talk is an optional host. It saves unencrypted simulation records under your home folder. Use fictional data. In Talk, **Auto mark used** records the previous simulated line when the guest replies. Manual delivery remains available. Ordinary guest text is a note. Select an observation and provide only the facts you heard. Try **Ready** with Service set to **Cut**.
 
 ## Engine
 
