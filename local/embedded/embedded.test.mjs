@@ -127,3 +127,52 @@ test('native time travel across restart, non-destructive rollback, undo and stal
   );
   assert.deepEqual(again, ['Cut', 'Color', 'Cut', 'Color', '']);
 });
+
+test('configured native startup and a legacy checkpoint preserve the original and isolate teacher packets', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'dora-snapshot-'));
+  process.env.DORA_HOME = root;
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const old = createHost(diskStore(rootFor(43126)));
+  const a = old({ op: 'new' });
+  const original = old({
+    op: 'act',
+    id: a.id,
+    revision: 0,
+    input: { kind: 'answer', field: 'service', text: 'Trim' },
+  });
+  const result = run(`
+    import {selectStore} from './store.mjs'
+    import {createHost} from '../session.mjs'
+    import assert from 'node:assert/strict'
+    for(const name of ['NEDB_PORTAL_READS','NITRO_NEDB_HYDRATION','NEDB_FAST_FSYNC'])delete process.env[name]
+    const store=selectStore(43126)
+    const h=createHost(store)
+    const id='${original.id}'
+    const act=(op,v={})=>h({op,id,revision:1,...v})
+    assert.equal(act('read').head,null)
+    const first=act('checkpoint')
+    assert.throws(()=>act('checkpoint'))
+    assert.throws(()=>act('atTime',{when:'2026-13-01T02:03:04.001Z'}))
+    assert.throws(()=>act('atTime',{when:'yesterday'}))
+    assert.throws(()=>act('asOf',{sequence:'0'}))
+    const teacher=act('teacher')
+    assert.throws(()=>act('rollback',{sequence:first.head,head:first.head}),/changed/)
+    const current=act('read')
+    assert.notEqual(first.head,current.head)
+    const fork=act('fork',{sequence:current.head,head:current.head})
+    assert.equal(fork.packet,null)
+    assert.equal(act('read').packet,teacher.packetId)
+    assert.deepEqual(fork.memory,first.memory)
+    assert.deepEqual(act('save').trace,h({op:'save',id:fork.id,revision:1}).trace)
+    const reverted=act('rollback',{sequence:first.head,head:current.head})
+    assert.equal(reverted.packet,null)
+    assert.equal(act('asOf',{sequence:current.head}).packets[0].packetId,teacher.packetId)
+    console.log(JSON.stringify(store.settings))
+  `);
+  assert.deepEqual(result, {
+    NEDB_PORTAL_READS: '1',
+    NITRO_NEDB_HYDRATION: 'true',
+    NEDB_FAST_FSYNC: '1',
+  });
+  assert.deepEqual(old({ op: 'read', id: original.id }), original);
+});

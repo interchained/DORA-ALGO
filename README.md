@@ -6,7 +6,9 @@ Public edition. © INTERCHAINED LLC — GPLv3 (see LICENSE).
 
 ## Run DORA Talk on your computer
 
-Download the [repository ZIP](https://github.com/interchained/DORA-ALGO/archive/refs/heads/main.zip) and extract it. With Node.js 22 or 24 installed, double-click **Start DORA.cmd** on Windows or run `node local/dora.mjs start` and open [DORA Talk](http://127.0.0.1:43117/). Finish with **Stop DORA.cmd** or `node local/dora.mjs stop`. No npm install is required.
+Download the [repository ZIP](https://github.com/interchained/DORA-ALGO/archive/refs/heads/main.zip) and extract it. With Node.js 22 or 24 installed, double-click **Start DORA.cmd** on Windows or run `node local/dora.mjs start` and open [DORA Talk](http://127.0.0.1:43117/). Finish with **Stop DORA.cmd** or `node local/dora.mjs stop`. The basic JSON store needs no npm install.
+
+For thread history and **Time travel**, stop any older daemon and launch **Start DORA with NEDB.cmd**. The first run installs a pinned, optional native package. Preview an exact checkpoint or instant, branch to another chat, or restore a version while keeping every later turn. See [thread memory and time travel](local/README.md#thread-memory).
 
 [Local server, terminal and API guide](local/README.md) · [Standalone evaluation lab](DORA-Eval-Lab.html)
 
