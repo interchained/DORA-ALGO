@@ -1,0 +1,18 @@
+{
+  "version": "0.2.0",
+  "files": {
+    "PROTOCOL.md": "b8e4097e952d421788f0e2d13e3d521ff8d0b27f9d55b5c0caccaffa43b94979",
+    "cases.mjs": "8f775111465acc5e4d348cc969d34d4e2a4fd5157a3159bf5265506ec9449c17",
+    "policies.mjs": "966f34231ecee09a0824d7e8f3c191dad69f98de1162710163e2c19e77fd8d8c"
+  },
+  "engines": {
+    "legacy": {
+      "ref": "80d9be8566e92b5aed4a6a796144cfee471e1f41",
+      "digest": "f677fd28bfa89d12b397502d1904cc0a91043cf7c8f49f0977b1b1c1cab3f020"
+    },
+    "current": {
+      "ref": "daae7fc74cbaa7891bd1a7949e0235e26e07792e",
+      "digest": "67541af0c4cf6688469f656f6d1be7ed1bc6784081e3b076e64d0a9fd6599567"
+    }
+  }
+}
