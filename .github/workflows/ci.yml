@@ -17,3 +17,5 @@ jobs:
       - run: rm -rf dist && npm run build
       - run: git diff --exit-code -- dist
       - run: npm test
+      - run: npm run test:eval
+      - run: npm run eval
