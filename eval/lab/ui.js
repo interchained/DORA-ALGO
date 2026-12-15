@@ -724,7 +724,7 @@ button('restore', () =>
   load((file) => {
     if (
       file.schema !== 'dora.lab.v1' ||
-      json(file.manifest) !== json(manifest) ||
+      !lab.compatibleManifest(file.manifest, manifest) ||
       !Array.isArray(file.runs) ||
       !file.runs.length
     )

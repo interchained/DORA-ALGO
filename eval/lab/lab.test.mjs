@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as api from '../../dist/engine.mjs';
@@ -8,6 +10,7 @@ import {
   teacherPacket,
   readGrades,
   rubrics,
+  compatibleManifest,
 } from './core.mjs';
 import { cases } from '../phase2/cases.mjs';
 import { assess } from '../phase2/measure.mjs';
@@ -61,4 +64,46 @@ test('validate independent grades and reject mismatched or incomplete packets', 
     change(invalid);
     assert.throws(() => readGrades(invalid, p));
   }
+});
+
+test('the actual browser bundle can reopen its own stored review with a critical flag', () => {
+  const html = readFileSync(
+    new URL('../../DORA-Eval-Lab.html', import.meta.url),
+    'utf8',
+  );
+  const source = html.match(/const lab=\(\(\)=>\{[\s\S]+?\}\)\(\);/)[0];
+  const bundled = runInNewContext(source + '\nlab');
+  const packet = teacherPacket(rows.slice(0, 1), 'regression');
+  packet.reviewerCode = 'test';
+  packet.items[0].critical = true;
+  packet.items[0].feedback = 'Synthetic test only';
+  for (const key in rubrics) packet.items[0].ratings[key] = 4;
+  const saved = JSON.parse(JSON.stringify(bundled.readGrades(packet, packet)));
+  const restored = bundled.readGrades(
+    { ...saved, schema: bundled.gradesVersion },
+    packet,
+  );
+  assert.equal(restored.items[0].critical, true);
+  assert.equal(restored.items[0].feedback, packet.items[0].feedback);
+});
+
+test('legacy lab evidence requires matching engine, evaluator and corpus', () => {
+  const current = {
+    lab: 'new',
+    engine: 'engine',
+    grader: 'grader',
+    corpus: 'corpus',
+    algorithm: 'SHA-512/256',
+  };
+  const saved = {
+    ...current,
+    lab: '47cf68f4975d38dca94b2e6a2e5b5b650a6e605a4ab7ee803444518cb15fa739',
+  };
+  assert.ok(compatibleManifest(current, current));
+  assert.ok(compatibleManifest(saved, current));
+  for (const k of Object.keys(current))
+    assert.equal(
+      compatibleManifest({ ...saved, [k]: 'other' }, current),
+      false,
+    );
 });
