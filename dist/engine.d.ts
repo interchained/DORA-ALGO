@@ -1,5 +1,5 @@
 /** Concierge Intelligence — offline deterministic engine, no I/O. */
-export declare const VERSION = "1.0.0";
+export declare const VERSION = "1.0.1";
 declare const BANK: {
     readonly open: {
         readonly label: "Warm introduction";
@@ -100,8 +100,8 @@ declare const BANK: {
     readonly booked: {
         readonly label: "Support existing appointment";
         readonly why: "Avoid duplicate bookings; offer preparation or changes only if requested.";
-        readonly a: readonly ["Wonderful, we’re looking forward to seeing you.", "That’s great — I’m glad you’re already scheduled.", "Perfect, then this is a good chance to reconnect."];
-        readonly b: readonly ["Is there anything you’d like us to know before your visit?", "If you need to make any changes, we’d be happy to help.", "Please let us know if there’s anything we can help prepare for your appointment."];
+        readonly a: readonly ["Thanks for letting me know.", "I appreciate the update.", "I’m glad we could connect."];
+        readonly b: readonly ["Would you like me to check the details?", "If you need to make any changes, we’d be happy to help.", "Is there anything you’d like me to look into?"];
     };
     readonly notready: {
         readonly label: "Leave the door open";
@@ -129,7 +129,7 @@ declare const BANK: {
     };
 };
 export type Objective = keyof typeof BANK;
-export type Signal = 'start' | 'warm' | 'new' | 'ready' | 'busy' | 'timing' | 'price' | 'elsewhere' | 'complaint' | 'occasion' | 'booked' | 'notready' | 'skeptic' | 'voicemail' | 'done' | 'continue' | 'recovery_requested';
+export type Signal = 'unknown' | 'start' | 'warm' | 'new' | 'ready' | 'busy' | 'timing' | 'price' | 'elsewhere' | 'complaint' | 'occasion' | 'booked' | 'notready' | 'skeptic' | 'voicemail' | 'done' | 'continue' | 'recovery_requested';
 export type Familiarity = 'unknown' | 'new' | 'host' | 'cohost' | 'both';
 export type Concierge = 'unknown' | 'provided' | 'known' | 'declined';
 export interface Context {
@@ -154,6 +154,7 @@ export interface Script {
 export interface State {
     version: string;
     seed: string;
+    appointmentReported: boolean;
     context: Context;
     signal: Signal;
     queue: Objective[];
@@ -193,6 +194,7 @@ export declare function catalog(): {
 export declare function exportRecord(s: State): {
     schema: string;
     engineVersion: string;
+    appointmentReported: boolean;
     context: {
         guest: string;
         familiarity: Familiarity;

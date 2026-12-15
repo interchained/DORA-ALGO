@@ -1,5 +1,5 @@
 /** Concierge Intelligence — offline deterministic engine, no I/O. */
-export const VERSION = '1.0.0';
+export const VERSION = '1.0.1';
 const BANK = {
     open: { label: 'Warm introduction', why: 'Identify yourself and the salon without assuming the guest knows you.', a: ['Hi{guest}, it’s {{hostName}} over at {{businessName}}.', 'Hey{guest}, {{hostName}} here from {{businessName}}.', 'Hello{guest}, this is {{hostName}} calling from {{businessName}}.'], b: ['How have you been?', 'How are you doing today?', 'Do you have a quick moment to talk?'] },
     owner: { label: 'Establish ownership', why: 'Clarify who you are only when familiarity is absent or uncertain.', a: ['My co-host, Alex, and I took ownership of {{businessName}} earlier this year.', 'Alex and I are the owners of {{businessName}} now.', 'I’m {{hostName}}, one of the owners of {{businessName}}, alongside my co-host Alex.'], b: ['I wanted to personally introduce myself and let you know we’re here if you need anything.', 'We’d love to make it easier for you to reach us directly.', 'I’m reaching out personally to reconnect with our guests and share our updated contact information.'] },
@@ -17,21 +17,32 @@ const BANK = {
     complaint: { label: 'Listen to service feedback', why: 'Prioritize listening and accountability over booking.', a: ['I’m sorry to hear your experience wasn’t what you hoped for.', 'I appreciate you being candid with me.', 'I’m sorry that happened.'], b: ['Would you be comfortable telling me a little more about what happened?', 'I’d like to understand your experience better, if you’re comfortable sharing it.', 'What would you have liked us to do differently?'] },
     recovery: { label: 'Offer an appropriate recovery path', why: 'Offer owner assistance without promising compensation or a result.', a: ['Thank you for explaining that to me.', 'I appreciate the opportunity to understand your experience.', 'That’s something I take seriously as an owner.'], b: ['If you’d like, I can look into it and discuss an appropriate next step with you.', 'Would you be comfortable with me reviewing this and following up?', 'If you ever want to explore a return visit, I’d be happy to personally coordinate a consultation.'] },
     occasion: { label: 'Explore future timing', why: 'Let the guest determine the timeline and whether a consultation is helpful.', a: ['That sounds like something we could help you plan for.', 'We’d love to help whenever the timing is right.', 'We can certainly work with your timeline.'], b: ['Would a consultation ahead of time be useful to you?', 'When would you ideally want to start planning your hair?', 'Is there a timeframe you’d like us to keep in mind?'] },
-    booked: { label: 'Support existing appointment', why: 'Avoid duplicate bookings; offer preparation or changes only if requested.', a: ['Wonderful, we’re looking forward to seeing you.', 'That’s great — I’m glad you’re already scheduled.', 'Perfect, then this is a good chance to reconnect.'], b: ['Is there anything you’d like us to know before your visit?', 'If you need to make any changes, we’d be happy to help.', 'Please let us know if there’s anything we can help prepare for your appointment.'] },
+    booked: { label: 'Support existing appointment', why: 'Avoid duplicate bookings; offer preparation or changes only if requested.', a: ['Thanks for letting me know.', 'I appreciate the update.', 'I’m glad we could connect.'], b: ['Would you like me to check the details?', 'If you need to make any changes, we’d be happy to help.', 'Is there anything you’d like me to look into?'] },
     notready: { label: 'Leave the door open', why: 'Respect that the guest does not currently want to book.', a: ['Of course, there’s no rush.', 'That’s absolutely fine.', 'I completely understand.'], b: ['We’d love to see you whenever the time is right for you.', 'I mainly wanted you to know we’re here whenever you need us.', 'Feel free to reach out whenever it’s convenient for you.'] },
     verify: { label: 'Offer independent verification', why: 'Clearly explain the owner outreach and allow verification via established channels.', a: ['That’s a fair question. I’m calling as an owner of {{businessName}} to reconnect with previous guests and share our concierge contact information.', 'I understand your caution. This is personal outreach from {{businessName}}, and we’d love to welcome you back if you’re interested.'], b: ['You can verify us through our established main salon number or official website; I’m not asking for payment or personal information.', 'Please feel free to look us up independently. There’s no obligation to continue this call.'] },
     voicemail: { label: 'Brief voicemail', why: 'Keep the message non-sensitive and do not assume permission for further outreach.', a: ['Hi, this is {{hostName}} from {{businessName}}.', 'Hello, {{hostName}} here from {{businessName}}.'], b: ['I wanted to share our updated concierge contact information. If you’d like to reach us, call or text {{conciergeNumber}}. Have a lovely day.', 'I was reaching out personally to say hello. You can reach our concierge at {{conciergeNumber}} whenever you need us. Thank you.'] },
     close: { label: 'Warm close', why: 'Close the conversation without introducing unnecessary new asks.', a: ['It was lovely speaking with you.', 'Thank you for taking a moment to talk with me.', 'I appreciate your time today.'], b: ['Have a wonderful day.', 'We’re here whenever you need us.', 'Take care, and enjoy the rest of your day.'] }
 };
 const DEFAULT = { guest: '', familiarity: 'unknown', concierge: 'unknown', service: '', stylist: '', availability: '', existingAppointment: false };
-const SIGNALS = ['start', 'warm', 'new', 'ready', 'busy', 'timing', 'price', 'elsewhere', 'complaint', 'occasion', 'booked', 'notready', 'skeptic', 'voicemail', 'done', 'continue', 'recovery_requested'];
-const P = { start: ['open'], warm: ['reconnect', 'concierge', 'discover'], new: ['owner', 'concierge', 'discover'], ready: ['service', 'style', 'time', 'booking'], busy: ['busy'], timing: ['time', 'booking'], price: ['price'], elsewhere: ['elsewhere', 'concierge', 'close'], complaint: ['complaint'], occasion: ['occasion'], booked: ['booked', 'concierge', 'close'], notready: ['notready', 'concierge', 'close'], skeptic: ['verify'], voicemail: ['voicemail'], done: [], continue: [], recovery_requested: ['recovery'] };
+const SIGNALS = ['unknown', 'start', 'warm', 'new', 'ready', 'busy', 'timing', 'price', 'elsewhere', 'complaint', 'occasion', 'booked', 'notready', 'skeptic', 'voicemail', 'done', 'continue', 'recovery_requested'];
+const P = { unknown: [], start: ['open'], warm: ['reconnect', 'concierge', 'discover'], new: ['owner', 'concierge', 'discover'], ready: ['service', 'style', 'time', 'booking'], busy: ['busy'], timing: ['time', 'booking'], price: ['price'], elsewhere: ['elsewhere', 'concierge', 'close'], complaint: ['complaint'], occasion: ['occasion'], booked: ['booked', 'concierge', 'close'], notready: ['notready', 'concierge', 'close'], skeptic: ['verify'], voicemail: ['voicemail'], done: [], continue: [], recovery_requested: ['recovery'] };
 function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) {
     h ^= s.charCodeAt(i);
     h = Math.imul(h, 16777619);
 } return h >>> 0; }
+function plain(x) {
+    return !!x && typeof x === 'object' && [Object.prototype, null].includes(Object.getPrototypeOf(x)) &&
+        Reflect.ownKeys(x).every(k => typeof k === 'string' && Object.getOwnPropertyDescriptor(x, k)?.enumerable && Object.hasOwn(Object.getOwnPropertyDescriptor(x, k), 'value'));
+}
+function validateEvent(e) {
+    if (!plain(e) || !Object.hasOwn(e, 'type'))
+        throw new Error('Invalid event');
+    const keys = e.type === 'observe' ? ['type', 'signal', 'patch'] : e.type === 'end' ? ['type'] : ['type', 'token'];
+    if (Object.keys(e).some(k => !keys.includes(k)))
+        throw new Error('Unexpected event field');
+}
 function patchContext(c, p = {}) {
-    if (!p || typeof p !== 'object' || Array.isArray(p))
+    if (!plain(p))
         throw new Error('Invalid context patch');
     for (const [k, v] of Object.entries(p)) {
         if (!Object.hasOwn(DEFAULT, k))
@@ -59,34 +70,35 @@ function plan(s) {
         q = q.filter(x => x !== 'owner' && x !== 'reconnect');
         q.unshift(c.familiarity === 'cohost' ? 'cohost' : ['host', 'both'].includes(c.familiarity) || s.signal === 'warm' && c.familiarity === 'unknown' ? 'reconnect' : 'owner');
     }
-    if (c.existingAppointment && q.some(x => ['service', 'style', 'time', 'booking'].includes(x)))
+    if ((s.appointmentReported || c.existingAppointment) && q.some(x => ['service', 'style', 'time', 'booking'].includes(x)))
         q = ['booked'];
     return [...new Set(q)].filter(x => !s.completed.includes(x) && !(x === 'concierge' && c.concierge !== 'unknown') && !(x === 'service' && c.service) && !(x === 'style' && c.stylist) && !(x === 'time' && c.availability) && !(x === 'booking' && c.existingAppointment));
 }
 function activate(s) { s.queue = plan(s); s.phase = s.queue.length ? 'active' : s.signal === 'done' ? 'closed' : 'awaiting'; return s; }
 export function createSession(seed, context = {}) {
-    if (typeof seed !== 'string' || !seed || seed.length > 500)
+    if (typeof seed !== 'string' || !seed.trim() || seed.length > 500)
         throw new Error('A stable session seed is required');
     const c = patchContext(DEFAULT, context);
-    return activate({ version: VERSION, seed, context: c, signal: 'start', queue: [], completed: [], rotations: {}, phase: 'awaiting', revision: 0, history: [] });
+    return activate({ version: VERSION, seed, appointmentReported: false, context: c, signal: 'start', queue: [], completed: [], rotations: {}, phase: 'awaiting', revision: 0, history: [] });
 }
 export function current(s) {
+    if (!s || s.version !== VERSION)
+        throw new Error('Unsupported state version');
     if (s.phase !== 'active' || !s.queue.length)
         return null;
     const objective = s.queue[0], o = BANK[objective], n = s.rotations[objective] ?? 0;
     const total = o.a.length * o.b.length, i = (hash(s.seed + '|' + objective) + n) % total;
     const text = (o.a[Math.floor(i / o.b.length)] + ' ' + o.b[i % o.b.length]).replaceAll('{guest}', () => s.context.guest ? ', ' + s.context.guest : '');
-    return { objective, text, reason: o.why, variant: i + 1, total, cycle: Math.floor(n / total) + 1, token: `${s.revision}:${objective}:${n}` };
+    return { objective, text, reason: o.why, variant: i + 1, total, cycle: Math.floor(n / total) + 1, token: JSON.stringify([VERSION, s.seed, s.revision, objective, n, text]) };
 }
 /** Pure transition. No timestamps, randomness, I/O, automatic CRM writes or inferred facts. */
 export function dispatch(state, event) {
-    if (state.version !== VERSION)
+    if (!state || state.version !== VERSION)
         throw new Error('Unsupported state version');
     const s = JSON.parse(JSON.stringify(state));
     if (s.phase === 'closed')
         throw new Error('Session closed');
-    if (!event || typeof event !== 'object')
-        throw new Error('Invalid event');
+    validateEvent(event);
     s.revision++;
     switch (event.type) {
         case 'observe': {
@@ -96,7 +108,13 @@ export function dispatch(state, event) {
             s.context = patchContext(s.context, event.patch);
             s.signal = event.signal;
             if (event.signal === 'booked')
-                s.context.existingAppointment = true;
+                s.appointmentReported = true;
+            if (event.patch?.existingAppointment === false) {
+                s.appointmentReported = false;
+                s.queue = s.queue.filter(x => x !== 'booked');
+                if (s.signal === 'booked')
+                    s.signal = 'unknown';
+            }
             // Reopen only the conversational goals explicitly supported by a new observation.
             if (event.signal === 'complaint' && oldSignal !== 'complaint')
                 s.completed = s.completed.filter(x => x !== 'complaint' && x !== 'recovery');
@@ -138,4 +156,4 @@ export function dispatch(state, event) {
 }
 export function replay(seed, context, events) { return events.reduce(dispatch, createSession(seed, context)); }
 export function catalog() { return Object.entries(BANK).map(([id, x]) => ({ id: id, label: x.label, reason: x.why, variants: x.a.length * x.b.length })); }
-export function exportRecord(s) { return { schema: 'concierge.engine.v1', engineVersion: VERSION, context: { ...s.context }, observedSignal: s.signal, phase: s.phase, operatorMarkedScripts: s.history.map(x => ({ signal: x.signal, script: { ...x.script } })), nextObjectives: [...s.queue] }; }
+export function exportRecord(s) { return { schema: 'concierge.engine.v1', engineVersion: VERSION, appointmentReported: s.appointmentReported, context: { ...s.context }, observedSignal: s.signal, phase: s.phase, operatorMarkedScripts: s.history.map(x => ({ signal: x.signal, script: { ...x.script } })), nextObjectives: [...s.queue] }; }
