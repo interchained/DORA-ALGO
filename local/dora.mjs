@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { createInterface } from 'node:readline/promises';
 import { createHost, build } from './session.mjs';
-import { diskStore, rootFor } from './storage.mjs';
+import { selectStore } from './embedded/store.mjs';
 import { render } from './render.mjs';
 
 const port = Number(process.env.DORA_PORT || 43117);
@@ -15,12 +15,12 @@ const addr = '127.0.0.1:' + port,
   url = 'http://' + addr;
 const name = 'dora.local.v1';
 const cmd = process.argv[2] || 'serve';
-const identity = { name, build };
+const identity = { name, build, hostVersion: '1.2.0' };
 const maxBytes = 12 * 1024 * 1024;
 
 function serve() {
-  const host = createHost(diskStore(rootFor(port))),
-    token = randomUUID(),
+  let host;
+  const token = randomUUID(),
     page = render(false);
   const server = createServer(async (req, res) => {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -91,11 +91,22 @@ function serve() {
     );
     process.exitCode = 1;
   });
-  server.listen(port, '127.0.0.1', () =>
+  server.listen(port, '127.0.0.1', () => {
+    try {
+      const store = selectStore(port);
+      host = createHost(store);
+      identity.storage = store.kind;
+      if (store.settings) identity.nedb = store.settings;
+    } catch (error) {
+      console.error(error.message);
+      server.close();
+      process.exitCode = 1;
+      return;
+    }
     console.log(
       'DORA Talk running at ' + url + '\nCtrl+C stops this foreground process.',
-    ),
-  );
+    );
+  });
 }
 async function get(path, options) {
   const r = await fetch(url + path, {
@@ -110,7 +121,14 @@ async function get(path, options) {
 async function active() {
   try {
     const r = await get('/health');
-    return r.name === name && JSON.stringify(r.build) === JSON.stringify(build);
+    if (r.name !== name) return false;
+    if (cmd === 'stop' || cmd === 'status') return true;
+    return (
+      r.hostVersion === identity.hostVersion &&
+      JSON.stringify(r.build) === JSON.stringify(build) &&
+      (!['nedb', 'json'].includes(process.env.DORA_STORAGE) ||
+        r.storage === process.env.DORA_STORAGE)
+    );
   } catch {
     return false;
   }
@@ -147,7 +165,13 @@ async function client() {
     return;
   }
   if (['status', 'start'].includes(cmd))
-    return console.log('DORA Talk running at ' + url);
+    return console.log(
+      'DORA Talk running at ' +
+        url +
+        ' (' +
+        (await get('/health')).storage +
+        ')',
+    );
   const { token } = await get('/api/key', {
     headers: { 'x-dora-client': 'talk' },
   });
@@ -164,17 +188,35 @@ async function client() {
   }
   const rl = createInterface({ input: process.stdin, output: process.stdout });
   console.log(
-    'DORA 1.1 | Simulation only. Sessions saved on this machine.\nEnter /ready I want to book, /timing Friday, /used, /replace, /why, /new, /end or /quit. Plain text defaults to unknown.',
+    'DORA 1.1 | Simulation only. Sessions saved on this machine.\nEnter /ready I want to book, /answer Cut, /memory, /threads, /open ID, /used, /replace, /why, /new, /end or /quit. Plain text defaults to unknown.',
   );
-  let s = await request({ op: 'new' });
+  let s = process.argv[3]
+    ? await request({ op: 'read', id: process.argv[3] })
+    : await request({ op: 'new' });
   const ask = (q) => request({ ...q, id: s.id, revision: s.revision });
   try {
     for (;;) {
       const row = s.rows.at(-1);
       console.log(row.text ? 'DORA  ' + row.text : 'Pause  ' + row.reason);
+      if (s.memory.answer)
+        console.log(
+          '/answer sets ' +
+            s.memory.answer.field +
+            ' using ' +
+            s.memory.answer.signal +
+            '.',
+        );
       if (s.phase === 'closed') break;
       let text = (await rl.question('You   ')).trim();
       if (text === '/quit') break;
+      if (text === '/memory') {
+        console.log(s.id, s.head, s.memory);
+        continue;
+      }
+      if (text === '/threads') {
+        console.table(await request({ op: 'list' }));
+        continue;
+      }
       if (text === '/new') {
         s = await request({ op: 'new' });
         continue;
@@ -189,12 +231,22 @@ async function client() {
         if (text.startsWith('/')) {
           const [code, ...rest] = text.slice(1).split(' ');
           const body = rest.join(' ');
+          if (code === 'open') {
+            s = await request({ op: 'read', id: body });
+            continue;
+          }
           if (
             ['used', 'replace', 'suspend', 'resume', 'discard', 'end'].includes(
               code,
             )
           )
             input = { kind: code };
+          else if (code === 'answer')
+            input = {
+              kind: 'answer',
+              field: s.memory.answer?.field,
+              text: body,
+            };
           else if (code === 'observe') {
             const { signal, patch, text: note = '' } = JSON.parse(body);
             input = { kind: 'text', text: note, signal, patch };

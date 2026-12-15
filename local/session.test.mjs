@@ -192,3 +192,95 @@ test('a failed write never acknowledges or advances a session', () => {
   assert.throws(() => h.act({ kind: 'replace' }), /disk full/);
   assert.equal(h.ask('read').revision, 0);
 });
+
+test('literal answers span delivery, an unknown note and a restart without inventing facts', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'dora-continuity-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const h = harness(diskStore(root));
+  const b = h.host({ op: 'new' });
+  const answer = (field, text) => h.act({ kind: 'answer', field, text });
+  assert.throws(() => answer('stylist', 'someone'), /pending/);
+  assert.equal(answer('service', 'Cut').objective, 'style');
+  h.act({ kind: 'used' });
+  assert.equal(h.state.memory.answer.field, 'stylist');
+  assert.equal(h.say('the owner').signal, 'unknown');
+  assert.deepEqual(h.state.memory.paused, ['ready']);
+  assert.equal(h.state.memory.facts.length, 1);
+  assert.throws(
+    () => h.act({ kind: 'answer', field: 'stylist', fromTurn: 1 }),
+    /latest/,
+  );
+  assert.throws(() =>
+    h.act({ kind: 'answer', field: 'stylist', fromTurn: 3, text: 'invented' }),
+  );
+  const row = h.act({ kind: 'answer', field: 'stylist', fromTurn: 3 });
+  assert.equal(row.objective, 'time');
+  assert.equal(row.context.stylist, 'the owner');
+  assert.equal(
+    h.ask('save').history.filter((x) => x.text === 'the owner').length,
+    1,
+  );
+  const reloaded = createHost(diskStore(root));
+  const view = reloaded({ op: 'read', id: h.state.id });
+  assert.deepEqual(view.memory, h.state.memory);
+  assert.deepEqual(reloaded({ op: 'read', id: b.id }).memory.facts, []);
+  assert.equal(view.memory.answer.field, 'availability');
+  const booked = answer('availability', 'Fridays');
+  assert.equal(booked.objective, 'booking');
+  assert.equal(booked.context.existingAppointment, false);
+  assert.equal(h.state.memory.answer, null);
+  h.say('Actually Tuesdays', 'continue', { availability: 'Tuesdays' });
+  assert.deepEqual(h.state.memory.facts.at(-1), {
+    field: 'availability',
+    value: 'Tuesdays',
+    turn: 6,
+  });
+  h.say('clear', 'continue', { stylist: '' });
+  assert.equal(h.state.memory.answer.field, 'stylist');
+  assert.equal(h.state.memory.facts.length, 2);
+  const file = h.ask('save');
+  assert.ok(file.history.every((r) => r.kind !== 'answer'));
+  assert.deepEqual(h.host({ op: 'open', file }).memory, h.state.memory);
+});
+test('an unanswered delivered question survives a nested interruption', () => {
+  const h = harness();
+  h.say('Cut', 'ready', { service: 'Cut' });
+  h.act({ kind: 'used' });
+  h.say('price');
+  h.say('skeptic');
+  assert.deepEqual(h.state.memory.paused, ['ready', 'price']);
+  assert.equal(h.state.memory.answer, null);
+  h.act({ kind: 'used' });
+  h.act({ kind: 'resume' });
+  h.act({ kind: 'used' });
+  h.act({ kind: 'resume' });
+  assert.equal(h.state.memory.answer.field, 'availability');
+  h.act({ kind: 'answer', field: 'availability', text: 'Friday' });
+  assert.equal(h.state.memory.answer.field, 'stylist');
+  assert.equal(
+    h.act({ kind: 'answer', field: 'stylist', text: 'No preference' })
+      .objective,
+    'booking',
+  );
+});
+test('a refusal, reported booking, interruption or end cannot accept an inferred booking answer', () => {
+  for (const code of [
+    'notready',
+    'elsewhere',
+    'busy',
+    'booked',
+    'price',
+    'complaint',
+    'done',
+  ]) {
+    const h = harness();
+    h.say('Cut', 'ready', { service: 'Cut' });
+    h.say(code);
+    assert.equal(h.state.memory.answer, null);
+    assert.throws(() =>
+      h.act({ kind: 'answer', field: 'stylist', text: 'Pat' }),
+    );
+    assert.equal(h.state.memory.reported, code === 'booked');
+    assert.equal(h.ask('save').events.length, 2);
+  }
+});

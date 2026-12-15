@@ -45,7 +45,172 @@ function drawMark() {
 }
 drawMark();
 const $ = (id) => document.getElementById(id);
-const memory = offline ? createHost() : null;
+// The portable file is tab-scoped. The daemon stores conversations outside
+// the browser. Only a local thread ID is used to return to a selected chat.
+function tabStore() {
+  const prefix = 'dora.talk.tab.v2.';
+  try {
+    sessionStorage.setItem(prefix + 'test', '1');
+    sessionStorage.removeItem(prefix + 'test');
+  } catch {
+    return undefined;
+  }
+  const read = (id) => JSON.parse(sessionStorage.getItem(prefix + id));
+  return {
+    kind: 'tab',
+    read,
+    write(id, file) {
+      try {
+        sessionStorage.setItem(prefix + id, JSON.stringify(file));
+      } catch {
+        throw Error(
+          'Tab storage is full. Export this session and open it with the local daemon.',
+        );
+      }
+    },
+    list() {
+      return Object.keys(sessionStorage)
+        .filter(
+          (key) =>
+            key.startsWith(prefix) &&
+            /^[0-9a-f-]{36}$/.test(key.slice(prefix.length)),
+        )
+        .map((key) => {
+          const id = key.slice(prefix.length);
+          try {
+            return summary(id, read(id));
+          } catch {
+            return {
+              id,
+              title: 'Unreadable chat',
+              updated: '',
+              unavailable: true,
+            };
+          }
+        });
+    },
+  };
+}
+const memory = offline ? createHost(tabStore()) : null;
+const drafts = new Map();
+const selectionKey = offline ? 'dora.talk.file.selected' : 'dora.talk.selected';
+function selection(id) {
+  try {
+    if (id) {
+      sessionStorage.setItem(selectionKey, id);
+      if (!offline) localStorage.setItem(selectionKey, id);
+    }
+    return (
+      sessionStorage.getItem(selectionKey) ||
+      (!offline && localStorage.getItem(selectionKey))
+    );
+  } catch {
+    return null;
+  }
+}
+function rememberDraft() {
+  if (!session) return;
+  const values = Object.fromEntries(
+    ['text', 'signal', ...fields].map((k) => [k, $(k).value]),
+  );
+  if (Object.values(values).some(Boolean))
+    drafts.set(session.id, {
+      values,
+      expanded: !$('facts').hidden,
+      revision: session.revision,
+    });
+  else drafts.delete(session.id);
+}
+function restoreDraft() {
+  const draft = drafts.get(session.id);
+  if (!draft) return;
+  drafts.delete(session.id);
+  if (session.revision !== draft.revision) {
+    note(
+      'The thread changed. Review the latest turn before re-entering any facts.',
+    );
+    return;
+  }
+  for (const [key, v] of Object.entries(draft.values)) $(key).value = v;
+  $('facts').hidden = !draft.expanded;
+  $('text').oninput();
+}
+function memoryBar(s) {
+  const bar = $('remembered');
+  bar.replaceChildren();
+  const { facts, paused, answer, reported } = s.memory;
+  if (facts.length) put(bar, 'small', 'In this chat');
+  for (const { field, value, turn } of facts) {
+    const b = put(bar, 'button', title(field) + ' · ' + value);
+    b.title = 'Event ' + turn + ' · ' + value + ' · Edit this fact';
+    b.disabled = s.phase === 'closed';
+    b.onclick = () => {
+      $('facts').hidden = false;
+      $(field).focus();
+      if (!$(field).value) $(field).placeholder = value;
+      preview();
+    };
+  }
+  if (reported) put(bar, 'span', 'Reported appointment · Unverified');
+  if (paused.length)
+    put(bar, 'span', 'Paused · ' + paused.map(title).join(' → '), 'dim');
+  if (answer?.mode === 'answer')
+    put(bar, 'span', 'Waiting for ' + answer.field, 'dim');
+  bar.hidden = !bar.childElementCount;
+  $('resume').textContent = paused.length
+    ? 'Resume · ' + title(paused.at(-1))
+    : 'Resume';
+}
+function answerValue() {
+  const raw = $('text').value;
+  if (raw.trim()) return raw;
+  const last = session.rows.at(-1);
+  if (
+    last.input.kind === 'text' &&
+    last.signal === 'unknown' &&
+    !Object.keys(last.patch).length
+  )
+    return last.input.text;
+  return '';
+}
+function showAnswer() {
+  const a = session?.memory?.answer;
+  const v = a ? answerValue() : '';
+  const b = $('answer');
+  if (
+    session &&
+    Object.keys(patch()).length &&
+    !$('signal').value &&
+    !$('text').value.trim()
+  ) {
+    b.hidden = false;
+    b.textContent = 'Apply facts and continue';
+    b.title = 'Send your explicit corrections with the continue signal';
+    return;
+  }
+  b.hidden =
+    !a ||
+    !v.trim() ||
+    v.length > 120 ||
+    !!$('signal').value ||
+    !!Object.keys(patch()).length;
+  if (b.hidden) return;
+  const action =
+    a.mode === 'start'
+      ? 'Start booking · '
+      : a.mode === 'resume'
+        ? 'Resume · '
+        : '';
+  b.textContent =
+    action +
+    'Use ' +
+    ($('text').value.trim() ? 'reply' : 'last note') +
+    ' as ' +
+    a.field;
+  b.title =
+    'Use the full text as ' + a.field + ' with the ' + a.signal + ' signal';
+}
+
 let session,
   token,
   working = false,
@@ -159,6 +324,7 @@ function patch() {
   return data;
 }
 function preview() {
+  showAnswer();
   const text = $('text').value,
     signal = $('signal').value || literal(text);
   const changes = Object.keys(patch()).length;
@@ -177,12 +343,18 @@ function preview() {
 }
 function render() {
   const s = session;
+  memoryBar(s);
+  $('travel').hidden = s.storage !== 'nedb';
   $('hello').hidden = s.count > 0;
   $('mode').textContent =
-    (offline ? 'Offline file' : 'Local API') + ' · DORA ' + s.build.engine;
+    (offline ? 'Offline file' : s.storage === 'nedb' ? 'NEDB' : 'Local API') +
+    ' · DORA ' +
+    s.build.engine;
   $('caption').textContent =
     (offline
-      ? 'This tab only. Export before closing.'
+      ? s.storage === 'tab'
+        ? 'Kept in this tab. Export before closing.'
+        : 'Export before refreshing.'
       : 'Saved locally on this device.') +
     '  ·  Simulation only. Use fictional data.';
   const log = $('messages');
@@ -220,7 +392,7 @@ function render() {
   $('resume').hidden = !s.canResume;
   $('suspend').hidden = !s.canSuspend;
   $('discard').hidden = !s.canDiscard;
-  $('tally').textContent = s.revision + ' events  ·  ' + title(s.phase);
+  $('tally').textContent = s.engineRevision + ' events  ·  ' + title(s.phase);
   requestAnimationFrame(() => {
     $('scroll').scrollTop = $('scroll').scrollHeight;
   });
@@ -243,11 +415,14 @@ async function list(items) {
 }
 async function switchTo(q) {
   const loaded = await request(q);
+  rememberDraft();
   session = loaded;
+  selection(session.id);
   document.body.classList.remove('menu');
   $('dialog').close();
   clear();
   render();
+  restoreDraft();
   await list();
 }
 async function act(input) {
@@ -285,6 +460,17 @@ $('text').onkeydown = (e) => {
   }
 };
 bind('send', send);
+bind('answer', () =>
+  Object.keys(patch()).length
+    ? act({ kind: 'text', signal: 'continue', text: '', patch: patch() })
+    : act({
+        kind: 'answer',
+        field: session.memory.answer.field,
+        ...($('text').value.trim()
+          ? { text: answerValue() }
+          : { fromTurn: session.memory.lastNote.turn }),
+      }),
+);
 bind('factButton', () => {
   $('facts').hidden = !$('facts').hidden;
   preview();
@@ -377,6 +563,8 @@ function review() {
     const packet = await ask('teacher');
     download('teacher', packet);
     session = await ask('read');
+    render();
+    preview();
     note('Teacher packet created. Export your private session next.');
   }).disabled = !session.count;
   fileButton(a, 'Export private session', saveSession);
@@ -437,6 +625,226 @@ if (offline)
     }
   });
 safe(async () => {
-  const first = (await request({ op: 'list' })).find((x) => !x.unavailable);
+  const available = (await request({ op: 'list' })).filter(
+    (x) => !x.unavailable,
+  );
+  const selected = selection();
+  const first = available.find((x) => x.id === selected) ?? available[0];
   await switchTo(first ? { op: 'read', id: first.id } : { op: 'new' });
 })();
+function localInstant(d) {
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, -1);
+}
+bind('travel', async () => {
+  const checkpoints = await ask('checkpoints');
+  modal('Time travel');
+  const panel = put(area, 'div', '', 'timeline');
+  if (!checkpoints.length) {
+    put(
+      panel,
+      'p',
+      'This conversation predates NEDB. Save its current state as the first checkpoint. The original JSON stays in place.',
+    );
+    fileButton(panel, 'Start history here', async () => {
+      session = await ask('checkpoint');
+      render();
+      $('dialog').close();
+      note('First checkpoint saved. Open Time travel to explore it.');
+    });
+    return;
+  }
+  if (checkpoints[0].sequence !== session.head) {
+    put(
+      panel,
+      'p',
+      'A newer checkpoint exists. Reopen this conversation to see it.',
+    );
+    fileButton(panel, 'Reopen chat', () =>
+      switchTo({ op: 'read', id: session.id }),
+    );
+    return;
+  }
+  put(
+    panel,
+    'p',
+    'Preview this thread at a specific instant or choose a checkpoint. Browsing leaves the live conversation untouched.',
+  );
+  const label = put(panel, 'label', 'Saved checkpoints · newest first');
+  const choices = put(label, 'select');
+  for (const c of checkpoints) {
+    const name = c.transition?.sequence
+      ? title(c.action) + ' from #' + c.transition.sequence
+      : title(c.action);
+    choices.add(
+      new Option(
+        '#' +
+          c.sequence +
+          '   ·   ' +
+          new Date(c.updated).toLocaleString() +
+          '   ·   ' +
+          name +
+          (c.note ? '   ·   ' + c.note.slice(0, 40) : ''),
+        c.sequence,
+      ),
+    );
+  }
+  const search = put(panel, 'div', '', 'instant');
+  const date = put(
+    put(
+      search,
+      'label',
+      'Local date and time · ' +
+        Intl.DateTimeFormat().resolvedOptions().timeZone,
+    ),
+    'input',
+  );
+  date.type = 'datetime-local';
+  date.step = '0.001';
+  date.value = localInstant(new Date());
+  const result = put(panel, 'div');
+  result.setAttribute('aria-live', 'polite');
+  function reset() {
+    $('dialogNotice').textContent = '';
+    result.replaceChildren();
+  }
+  date.oninput = () => {
+    reset();
+    choices.selectedIndex = -1;
+  };
+  fileButton(search, 'Find as of', async () => {
+    reset();
+    choices.selectedIndex = -1;
+    const d = new Date(date.value);
+    if (!Number.isFinite(d.getTime()) || !date.validity.valid)
+      throw Error('Enter a complete date and time.');
+    const when = d.toISOString();
+    const hit = await ask('atTime', { when });
+    if (!hit) {
+      put(
+        result,
+        'p',
+        'No checkpoint for this conversation at or before ' + when + '.',
+      );
+      return;
+    }
+    choices.value = hit.sequence;
+    show(
+      hit.sequence,
+      hit.file,
+      when +
+        ' · ' +
+        (hit.clock === 'nedb-write'
+          ? 'NEDB write time'
+          : 'Session save time · NEDB time index deferred'),
+    );
+  });
+  function show(seq, f, clock) {
+    reset();
+    const steps = f.trace.steps;
+    const last = steps.at(-1);
+    const current = seq === session.head;
+    put(
+      result,
+      'h3',
+      (current ? 'Present' : 'Preview') +
+        '  ·  #' +
+        seq +
+        '  ·  ' +
+        last.revision +
+        ' events  ·  ' +
+        title(last.phase),
+    );
+    put(result, 'small', (clock ? clock + ' • ' : '') + 'Saved ' + f.updated);
+    const context = fields
+      .filter((k) => last.context[k])
+      .map((k) => title(k) + ' · ' + last.context[k]);
+    if (last.reportRevision != null)
+      context.push('Appointment reported · Unverified');
+    if (last.suspended.length)
+      context.push('Paused · ' + last.suspended.map(title).join(' → '));
+    if (context.length) put(result, 'small', context.join('   /   '));
+    const past = put(result, 'div', '', 'past');
+    past.tabIndex = 0;
+    for (const [i, step] of steps.entries()) {
+      const input = f.history[i - 1];
+      if (input) {
+        put(
+          past,
+          'strong',
+          i +
+            '   ·   ' +
+            (input.kind === 'text'
+              ? (input.text ? 'Guest' : 'Observation') +
+                '  /  ' +
+                [input.signal].flat().join(' + ')
+              : title(input.kind)),
+        );
+        if (input.text) put(past, 'p', input.text);
+        if (input.patch)
+          for (const [k, v] of Object.entries(input.patch))
+            put(past, 'small', title(k) + ' · ' + (v || 'Cleared'));
+      }
+      if (step.suggestion) {
+        put(past, 'strong', 'DORA   ·   ' + title(step.suggestion.objective));
+        put(past, 'p', step.suggestion.text);
+      } else put(past, 'p', 'No suggestion · ' + title(step.phase));
+    }
+    past.scrollTop = past.scrollHeight;
+    put(
+      result,
+      'p',
+      'Branch creates a separate chat. Roll back adds a new version to this thread. Every later checkpoint stays available.',
+    );
+    const actions = put(result, 'div', '', 'dialogButtons');
+    const move = async (op) => {
+      if (
+        op === 'rollback' &&
+        !confirm(
+          'Make #' +
+            seq +
+            ' current? You can return to #' +
+            session.head +
+            ' at any time.',
+        )
+      )
+        return;
+      await switchTo({
+        op,
+        id: session.id,
+        revision: session.revision,
+        head: session.head,
+        sequence: seq,
+      });
+      note(
+        op === 'fork'
+          ? 'New chat branched from #' + seq + '.'
+          : 'Restored #' +
+              seq +
+              ' as #' +
+              session.head +
+              '. All versions retained.',
+      );
+    };
+    fileButton(actions, 'Branch here', () => move('fork')).classList.add(
+      'highlight',
+    );
+    fileButton(actions, 'Roll back', () => move('rollback')).disabled = current;
+    fileButton(actions, 'Return to present', () => $('dialog').close());
+    if (current && f.transition?.kind === 'rollback')
+      fileButton(
+        result,
+        'Preview before rollback · #' + f.transition.previous,
+        () => previewVersion(f.transition.previous),
+      );
+  }
+  async function previewVersion(sequence) {
+    reset();
+    choices.value = sequence;
+    const file = await ask('asOf', { sequence });
+    show(sequence, file, 'Exact NEDB sequence');
+  }
+  choices.onchange = safe(() => previewVersion(choices.value));
+  await previewVersion(session.head);
+});
