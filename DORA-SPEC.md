@@ -36,6 +36,24 @@ For example, ready → price → skeptic saves ready and price. Deliver verifica
 - History records deliveries. Completed suppresses repeated prompts until relevant facts change or a new price or complaint episode begins. Achieved reflects service, stylist, availability, known/provided concierge access and verified booking facts only. Declining access suppresses that offer without counting it as achieved. Clear stale strings with an empty string. Correct connected facts together.
 - The export adds appointmentReported and a decision snapshot containing revision, normalized observations, foreground intent, suspended intents, achieved and suppressed objectives. This snapshot describes the latest plan. Retain the original event stream for a full audit. No outcome, consent or actual revenue follows from script delivery.
 
+### Reconstructing a decision
+
+Call `traceReplay(seed, context, events, pack)` for an audit on demand. It returns `dora.trace.v1` with engine version, original inputs and a step for initialization plus each accepted event. Each step includes the input event, normalized state facts, last observations, foreground intent, stack, queue, suppression reasons and current suggestion. A missing suggestion means the host must check the phase.
+
+```js
+import { traceReplay } from './dist/engine.mjs';
+const audit = traceReplay('opaque-session', {}, [
+  { type: 'observe', signal: 'booked' },
+  { type: 'observe', signal: 'ready' },
+  { type: 'observe', signal: 'continue', patch: { existingAppointment: true } }
+]);
+console.log(audit.steps[2].suppression.booking); // reported-appointment
+console.log(audit.steps[3].suppression.booking); // verified-appointment
+console.log(audit.steps[3].sources.existingAppointment); // 3
+```
+
+Field sources index the last supplying revision. Zero means initial context, an absent key means a default. reportRevision is null after retraction. An explicit false can mean a correction, while the default false supplies no verification. Suppression records the reason at planning time. Delivered in a trace lists prompts currently excluded as delivered. Use the event stream to count all historical deliveries. Store these traces as sensitive data. The API records what the host supplied and cannot authenticate the source or verify a real appointment.
+
 ## Wording and compatibility
 
 Supply hostName, businessName, cohostName and conciergeNumber in the optional pack. The wording field maps objective IDs to 1–100 complete alternative lines. For example, use `{wording: {open: ['Hello{guest}, this is {{hostName}} from {{businessName}}.']}}`. Guest adds comma and name when present. Identity fields use double braces. Unknown placeholders, control characters and duplicate rendered alternatives fail validation. Rotate using replace. The host must review factual claims and permissions for every configured variant. A different industry should override all salon-specific lines. The objective vocabulary remains salon-oriented.
@@ -48,8 +66,8 @@ Run `npm ci --ignore-scripts`, remove dist, then run `npm run build`, `npm test`
 
 | Delivered scripts | Observe price | Used | Current |
 | ---: | ---: | ---: | ---: |
-| 0 | 0.0055 | 0.0058 | 0.0009 |
-| 10 | 0.0062 | 0.0044 | 0.0015 |
-| 50 | 0.0068 | 0.0068 | 0.0008 |
+| 0 | 0.0050 | 0.0056 | 0.0007 |
+| 10 | 0.0061 | 0.0057 | 0.0018 |
+| 50 | 0.0067 | 0.0070 | 0.0012 |
 
 These are synthetic measurements. Copy cost grows with history and pack size. No live CRM, held-out conversation evaluation or universal latency guarantee is implied. The regression suite checks 173 default variants for unresolved braces and 32 seeds × 12 event prefixes in each module format. Human review of factual support remains separate.

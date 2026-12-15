@@ -8,6 +8,8 @@ Read [DORA-SPEC.md](DORA-SPEC.md) for transition rules, appointment evidence, mi
 
 This is a pure, synchronous conversational reasoning library. No UI, network, database, CRM adapter, speech recognition, LLM, outreach policy, contact permissions or API keys. The host application owns those concerns and all external effects. The host can override the built-in wording per session.
 
+See the [engineering roadmap](ROADMAP.md) for acceptance criteria and open work.
+
 ## Integration
 
 Import from `dist/engine.mjs` (ES modules) or use `require('./dist/engine.cjs')` (CommonJS). The TypeScript contract is `dist/engine.d.ts`. The host may also install the supplied npm tarball locally. Runtime dependencies: none. A modern ES2022 runtime is required.
@@ -43,6 +45,7 @@ console.log(exportRecord(state)); // data only, no writes
 - `current(state)`: return the active script, its reasoning objective, reason, variant/cycle, and revision token; null when awaiting a response or closed.
 - `dispatch(state, event)`: returns a new state without mutating the input. `observe` supplies a typed guest signal and optional factual context patch; new signals rebuild the objective queue. `continue` resumes remaining objectives while reevaluating known context. `replace` rotates wording for the active objective only. `used` records delivery and waits for another observation; it does not imply guest agreement or a booking. `end` closes the session. Use the token from the latest `current` result with `replace`/`used`. Tokens are revision guards within a session, not authentication credentials.
 - `replay(seed, context, events, pack?)`: reconstruct state deterministically from an event stream. The host must persist the original seed/context/events/pack and engine version for exact replay.
+- `traceReplay(seed, context, events, pack?)` reconstructs the evidence behind each decision. See the [audit example](DORA-SPEC.md#reconstructing-a-decision).
 - `catalog(pack?)`: lists all objectives and variant counts.
 - `exportRecord(state)`: produces a serializable snapshot for host integration, not a CRM write or booking confirmation.
 
