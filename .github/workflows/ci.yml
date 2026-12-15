@@ -22,3 +22,17 @@ jobs:
       - run: npm run test:phase2
       - run: npm run test:lab
       - run: npm run lab && git diff --exit-code -- DORA-Eval-Lab.html
+  embedded:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-latest, node: 22 }
+          - { os: windows-latest, node: 24 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci --prefix local/embedded --ignore-scripts --no-audit --no-fund
+      - run: node --test local/embedded/embedded.test.mjs local/daemon.test.mjs
