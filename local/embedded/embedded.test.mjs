@@ -176,3 +176,38 @@ test('configured native startup and a legacy checkpoint preserve the original an
   });
   assert.deepEqual(old({ op: 'read', id: original.id }), original);
 });
+
+test('a simulated reply makes one checkpoint and both engine events survive restart and branching', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'dora-auto-'));
+  process.env.DORA_HOME = root;
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const setup =
+    "import {selectStore} from './store.mjs'; import {createHost} from '../session.mjs';const h=createHost(selectStore(43128));";
+  const fixture = run(
+    setup +
+      `
+    const a=h({op:'new'})
+    const id=a.id
+    const next=h({op:'reply',id,revision:0,input:{kind:'text',text:'Hello',signal:'warm'}})
+    console.log(JSON.stringify({id,original:a.head,head:next.head,revision:next.revision}))
+  `,
+  );
+  const after = run(
+    setup +
+      `
+    const {id,original,head,revision}=${JSON.stringify(fixture)}
+    const cp=h({op:'checkpoints',id})
+    const historical=h({op:'asOf',id,sequence:head})
+    const rollback=h({op:'rollback',id,head,revision,sequence:original})
+    const b=h({op:'fork',id,head:rollback.head,revision:rollback.revision,sequence:head})
+    const next=h({op:'reply',id:b.id,revision:b.revision,input:{kind:'text',text:'How are you?',signal:'warm'}})
+    console.log(JSON.stringify({counts:cp.map(c=>c.revision),actions:historical.events.map(e=>e.type),original:h({op:'read',id}).engineRevision,next:next.rows.at(-1).objective}))
+  `,
+  );
+  assert.deepEqual(after, {
+    counts: [2, 0],
+    actions: ['used', 'observe'],
+    original: 0,
+    next: 'concierge',
+  });
+});

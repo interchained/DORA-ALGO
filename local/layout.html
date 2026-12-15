@@ -149,6 +149,14 @@ textarea::placeholder,input::placeholder{color:#9faeaa}
 .past strong{color:#eaca8b;font-size:12px;letter-spacing:.6px}.past p{white-space:pre-wrap}
 .timeline small{display:block;overflow-wrap:anywhere;line-height:1.55;margin-bottom:12px}
 @media(max-width:450px){header{flex-wrap:wrap}#mode{font-size:10px}header button{padding:7px}#remembered{padding-bottom:6px}}
+#autoLabel{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:500;color:var(--sub);padding:5px}
+#autoUse{width:15px;height:15px;margin:0;accent-color:var(--gold);cursor:pointer}
+#autoLabel:has(:checked){color:var(--gold)}
+#choices{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+#choices button{font-size:12px;padding:6px 10px;border:1px solid #ffffff26;border-radius:16px;color:#dbe7df}
+#choices button:hover{background:#fff1;border-color:var(--gold)}
+.speaker .delivered{font-size:11px;color:#a1c9b3}
+@media(max-width:520px){#actions #autoLabel{font-size:11.5px}#choices{gap:4px}#choices button{padding:5px 8px}}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
@@ -216,6 +224,7 @@ textarea::placeholder,input::placeholder{color:#9faeaa}
 <div class="center foot">
 <div id="remembered" aria-label="Thread memory" hidden></div>
 <div id="actions">
+<label id="autoLabel" title="In this simulation, sending a guest reply records the previous DORA line as used. Turn off for manual delivery."><input id="autoUse" type="checkbox" checked>Auto mark used</label>
 <button id="replace" class="outline"><svg><use href="#rotate"/></svg>Replace</button>
 <button id="used" class="outline">Mark used</button>
 <button id="resume" class="outline">Resume</button>
@@ -233,6 +242,13 @@ textarea::placeholder,input::placeholder{color:#9faeaa}
 </div>
 <div id="guide">Choose an observation below. Guest text stays a note.</div>
 <button id="answer" hidden></button>
+<div id="choices" role="group" aria-label="Choose a topic" hidden>
+<button data-signal="warm">Just chatting</button>
+<button data-signal="ready">Plan a visit</button>
+<button data-signal="price">Pricing</button>
+<button data-signal="timing">Scheduling</button>
+<button data-signal="notready">Not ready</button>
+</div>
 <div class="flex"><select id="signal" aria-label="Observation"></select>
 <button id="factButton">+ Facts</button>
 <div class="grow"></div><button class="dark" id="send" aria-label="Send" title="Send"><svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>

@@ -6,7 +6,7 @@ This optional application runs the unmodified DORA 1.1.0 reasoning module on you
 
 1. Install Node.js 24 or 22. Check with `node --version`. Download the [source ZIP](https://github.com/interchained/DORA-ALGO/archive/refs/heads/main.zip) and extract it.
 2. Double-click **Start DORA.cmd** in the extracted folder. It starts a background process and opens [the chat hub](http://127.0.0.1:43117/). Reopening the launcher reuses a matching running server.
-3. Choose **New chat**. Type “I want a haircut”, select **Ready**, open **+ Facts**, enter **Cut** under Service and send. Expect a stylist question. **Replace** rotates that question. **Mark used** records simulated delivery only when you choose it.
+3. Choose **New chat**. Type “I want a haircut”, select **Ready**, open **+ Facts**, enter **Cut** under Service and send. Expect a stylist question. **Replace** rotates that question. **Auto mark used** is on for practice. You can reply directly.
 4. Try **Timing** with Availability set to **Thursday**. Open **Inspect** to review the resulting facts, suspended intentions and objective. Use **End chat** to finish one conversation. Select a previous chat to review its history.
 5. **DORA Terminal.cmd** opens a separate text session on the same API. **Stop DORA.cmd** stops the process. Closing a browser tab leaves the server running. Nothing registers for startup at login.
 
@@ -16,15 +16,23 @@ From the repository root, use `node local/dora.mjs start`, `status`, `chat` or `
 
 A separate portable file can be built with `node local/render.mjs DORA-Talk.html`. It runs the engine in the browser. It uses tab storage when available and memory otherwise. Export before closing the tab. The standalone file cannot open NEDB or access the daemon.
 
+## Automatic turn-taking in Talk
+
+By default the practice portal and terminal treat each guest reply as evidence that the previous simulated line was heard. **Auto mark used** records that line once and shows a check beside it. Browsing, switching threads, editing facts with **Apply facts and continue**, replacing a line and reviewing a transcript never mark it delivered. Use **Deliver and close** for a final close or voicemail. A new guest reply can interrupt that ending.
+
+Try three **Warm** replies in a fresh chat. Previously, without manual delivery, all three could repeat the same reconnect question. With automatic delivery they advance through Reconnect, Concierge and Discover. To explore an appointment, type the guest’s reply and click **Plan a visit**. This chooses **Ready**. A greeting can use **Just chatting** for **Warm**. No guest intent is inferred from prose. If you already sent a note, choose a topic beneath it without typing it again.
+
+Uncheck **Auto mark used** for manual grading. The browser remembers the setting in this tab when tab storage is available. Existing conversations keep their past events. **Inspect** and private exports retain the individual delivery and observation events. A pair uses two of the 150 event slots and creates one NEDB checkpoint. A simulated delivery establishes no acceptance, appointment or external contact.
+
 ## Thread memory
 
 Try a short conversation with fictional details.
 
 1. Enter **Cut** and choose **Start booking · Use reply as service**. This explicitly sends `ready` and the literal service. DORA asks about the stylist.
-2. Choose **Mark used** if you actually spoke that line. Enter **the owner** and choose **Use reply as stylist**. DORA keeps those words. It has no roster to look up a name.
+2. Enter **the owner** and choose **Use reply as stylist**. DORA keeps those words. It has no roster to look up a name.
 3. Switch to another chat and back. The draft stays with its thread while this page is open. Enter **Fridays** and choose **Use reply as availability**. The conversation can now reach the calendar check. There is no booking action.
 4. Select the availability chip, enter **Tuesdays** and choose **Apply facts and continue**. **Inspect** shows where the fact changed. Use a single dash in a fact field to clear it.
-5. To interrupt the conversation, choose **Price**, then **Mark used** and **Resume**. Follow the paused topics in reverse order. A refusal, reported appointment or closed session blocks the booking answer shortcut.
+5. In a new chat, choose **Ready**, then **Price** to interrupt the conversation. Send **Continue** and choose **Resume**. Follow paused topics in reverse order. A refusal, reported appointment or closed session blocks the booking answer shortcut.
 
 **Send** and Enter still use the displayed signal or the literal rules below. If a reply went in as an unknown note, choose **Use last note as** when offered. This adds an explicit observation without repeating the guest's words as a second utterance. For a full sentence use **+ Facts** to supply just the detail the guest confirmed. The answer shortcut applies the whole trimmed reply (up to 120 characters).
 
@@ -60,14 +68,15 @@ The daemon keeps full unencrypted versions under `~/.dora-talk/43117/nedb/`. Eac
 
 **Literal input** recognizes only a complete, case-insensitive signal ID such as `ready`, `price`, `booked` or `done`. Free text defaults to `unknown`. Choose a signal to attach it to the guest's words. A blank fact keeps its previous value. Type a single dash in a fact field to clear it. The host never guesses a name, converts a date into inventory, infers willingness from “yes” or verifies an appointment from prose. A typed `booked` is a report. This demo exposes no verified-booking action.
 
-Use **Mark used** for a spoken line, **Suspend** to pause pending work and **Resume** after the interruption has cleared. A displayed suggestion alone never creates a delivery. A refusal and a hard stop are distinct signals. The host makes no calls, sends no messages and cannot schedule an appointment.
+In manual mode, use **Mark used** for a spoken line, **Suspend** to pause pending work and **Resume** after the interruption has cleared. A displayed suggestion alone never creates a delivery. A refusal and a hard stop are distinct signals. The host makes no calls, sends no messages and cannot schedule an appointment.
 
-Terminal example, one line at a time
+The terminal starts in automatic mode. Switch with `/manual` or `/auto`. Explicit `/observe` JSON remains a manual input. Try the following lines one at a time.
 
 ```text
 /replace
-/used
-/observe {"text":"I would like a trim","signal":"ready","patch":{"service":"Trim"}}
+/warm Hello
+/ready I would like a trim
+/answer Trim
 /price How much?
 /used
 /resume
@@ -127,6 +136,7 @@ await act({ kind: 'end' })
 | `new` or `list` | None | New session or saved chat summaries |
 | `open` | `file` | Replayed private session under a new local ID |
 | `read` | `id` | Reopened session with current revision |
+| `reply` | `id`, `revision`, `input` | Practice only. A `text` or `answer` reply records the current nonterminal suggestion as used, if present, then observes the guest reply in the same save. Read the returned revision. |
 | `act` | `id`, `revision`, `input` | Updated session. Kind may be `text`, `replace`, `used`, `suspend`, `resume`, `discard` or `end`. |
 | `save`, `teacher` or `plan` | `id`, `revision` | Private session, blind review packet or unscored lab plan |
 | `grade` | `id`, `revision`, `file` | Updated session with a validated review |
@@ -137,10 +147,10 @@ await act({ kind: 'end' })
 | `fork` or `rollback` | `id`, `revision`, `head`, `sequence` | New branch or updated thread. Pass the current head and the target sequence. |
 | `stop` | None | Shuts down the server |
 
-For `act` the additional input `{"kind":"answer","field":"stylist","text":"the owner"}` is accepted only when the returned `memory.answer` names that field. Substitute `fromTurn` for `text` to reuse the latest unclassified note by its event number. The exported event is an ordinary observation. The daemon's `revision` protects writes across rollbacks. `engineRevision` counts replayed events. `head` identifies the NEDB version including grading changes.
+For `act` or `reply` the additional input `{"kind":"answer","field":"stylist","text":"the owner"}` is accepted only when the returned `memory.answer` names that field. Substitute `fromTurn` for `text` to reuse the latest unclassified note by its event number. The exported event is an ordinary observation. The daemon's `revision` protects writes across rollbacks. `engineRevision` counts replayed events. `head` identifies the NEDB version including grading changes.
 
 For `text` supply a string `text`, optional explicit `signal` or signal array, and an optional `patch` with `service`, `stylist` or `availability` strings. Use the latest revision for writes. If another client advanced it, read and reconsider the action. Do not silently resubmit.
 
 ## Verification
 
-After installing the optional package, run `node --test local/embedded/embedded.test.mjs` for native restart, search, rollback, fork, stale-client and packet isolation cases. For the base suite run `node --test local/*.test.mjs` or `npm run test:lab`. The suite covers exact literal inputs, interruption replay, versioned evidence, isolation, file corruption, failed saves, teacher review and HTTP restart. A prototype test initially expected price to repeat after its line had been marked used. The engine correctly skipped delivered work. Current tests keep delivery explicit and exercise nested interruptions before delivery. No production or intelligence claim follows from these tests.
+After installing the optional package, run `node --test local/embedded/embedded.test.mjs` for native restart, search, rollback, fork, stale-client and packet isolation cases. For the base suite run `node --test local/*.test.mjs` or `npm run test:lab`. The suite covers exact literal inputs, interruption replay, versioned evidence, isolation, file corruption, failed saves, teacher review and HTTP restart. A prototype test initially expected price to repeat after its line had been marked used. The engine correctly skipped delivered work. Current tests cover automatic practice replies, manual delivery and nested interruptions. CRM callers continue to use `act` with explicit delivery and separate verification. No production or intelligence claim follows from these tests.

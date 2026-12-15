@@ -328,11 +328,30 @@ function preview() {
   const text = $('text').value,
     signal = $('signal').value || literal(text);
   const changes = Object.keys(patch()).length;
-  $('guide').textContent =
-    !text && !$('signal').value
-      ? 'Choose the observation yourself, or type a signal like “ready”.'
+  const last = session?.rows.at(-1);
+  const recall =
+    !text.trim() &&
+    last?.signal === 'unknown' &&
+    last.input.kind === 'text' &&
+    last.input.text.trim();
+  const choosing =
+    !$('signal').value &&
+    !changes &&
+    (recall ||
+      (text.trim() &&
+        signal === 'unknown' &&
+        text.trim().toLowerCase() !== 'unknown'));
+  $('choices').hidden = !choosing;
+  $('guide').textContent = choosing
+    ? recall
+      ? 'Choose a topic for the saved reply. No need to retype it.'
+      : 'Choose a topic to send with your reply, or press Enter to save a note.'
+    : !text && !$('signal').value
+      ? $('autoUse').checked
+        ? 'Type a reply to see topics. Sending it marks the previous line used.'
+        : 'Manual delivery · Mark used when you speak a line.'
       : signal === 'unknown'
-        ? 'Unknown · No intent assumed. Choose a signal to guide DORA.'
+        ? 'Save a note without assuming intent.'
         : 'Sending “' + signal + '” · Guest words remain a note.';
   $('factButton').textContent = changes
     ? 'Facts (' + changes + ')'
@@ -340,6 +359,16 @@ function preview() {
       ? '+ Facts'
       : 'Hide facts';
   $('send').disabled = !text.trim() && !$('signal').value && !changes;
+}
+function deliveryControls() {
+  const last = session.rows.at(-1);
+  const finish = ['close', 'voicemail'].includes(last.objective);
+  $('used').hidden =
+    session.phase !== 'active' || ($('autoUse').checked && !finish);
+  $('used').textContent = finish ? 'Deliver and close' : 'Mark used';
+  if (finish && !$('text').value.trim())
+    $('guide').textContent =
+      'Deliver and close to finish, or send a new guest reply to interrupt the ending.';
 }
 function render() {
   const s = session;
@@ -359,7 +388,9 @@ function render() {
     '  ·  Simulation only. Use fictional data.';
   const log = $('messages');
   log.replaceChildren();
-  for (const r of s.rows) {
+  for (const [i, r] of s.rows.entries()) {
+    const next = s.rows[i + 1];
+    if (r.input.kind === 'used' && next?.input.kind === 'text') continue;
     if (r.input.kind === 'text') {
       const guest = put(log, 'div', '', 'guest');
       put(guest, 'div', r.input.text || 'Observation', 'copy');
@@ -379,7 +410,14 @@ function render() {
       const body = put(row, 'div', '', 'grow');
       const label = put(body, 'div', 'DORA', 'speaker');
       put(label, 'span', title(r.objective));
+      if (next?.input.kind === 'used')
+        put(label, 'span', '✓ Used', 'delivered');
       put(body, 'div', r.text, 'copy');
+    } else if (r.signal === 'unknown') {
+      if (!next && r.input.text.trim())
+        put(log, 'p', 'Reply saved. Which topic fits?', 'pause');
+      else if (!next)
+        put(log, 'p', 'Waiting for another observation.', 'pause');
     } else if (!['end', 'used', 'suspend', 'discard'].includes(r.input.kind)) {
       put(log, 'p', 'No suggestion. ' + r.reason, 'pause');
     }
@@ -388,11 +426,16 @@ function render() {
   $('end').disabled = closed;
   $('composer').hidden = $('actions').hidden = closed;
   $('closed').hidden = !closed;
-  $('replace').hidden = $('used').hidden = s.phase !== 'active';
+  $('replace').hidden = s.phase !== 'active';
+  deliveryControls();
   $('resume').hidden = !s.canResume;
   $('suspend').hidden = !s.canSuspend;
   $('discard').hidden = !s.canDiscard;
-  $('tally').textContent = s.engineRevision + ' events  ·  ' + title(s.phase);
+  $('tally').textContent =
+    s.engineRevision +
+    (s.engineRevision === 1 ? ' event' : ' events') +
+    '  ·  ' +
+    title(s.phase);
   requestAnimationFrame(() => {
     $('scroll').scrollTop = $('scroll').scrollHeight;
   });
@@ -425,8 +468,10 @@ async function switchTo(q) {
   restoreDraft();
   await list();
 }
-async function act(input) {
-  session = await ask('act', { input });
+async function act(input, guestReply = false) {
+  session = await ask(guestReply && $('autoUse').checked ? 'reply' : 'act', {
+    input,
+  });
   clear();
   render();
   await list();
@@ -435,18 +480,49 @@ async function act(input) {
 function send() {
   if ($('send').disabled || session.phase === 'closed') return;
   const text = $('text').value;
-  return act({
-    kind: 'text',
-    text,
-    signal: $('signal').value || literal(text),
-    patch: patch(),
-  });
+  return act(
+    {
+      kind: 'text',
+      text,
+      signal: $('signal').value || literal(text),
+      patch: patch(),
+    },
+    Boolean(text.trim() || $('signal').value),
+  );
 }
 const select = $('signal');
 select.add(new Option('Literal input', ''));
 for (const sig of signals) select.add(new Option(title(sig), sig));
 for (const id of ['signal', 'text', ...fields]) $(id).oninput = preview;
 select.onchange = preview;
+const deliveryKey = selectionKey + '.delivery';
+try {
+  $('autoUse').checked = sessionStorage.getItem(deliveryKey) !== 'manual';
+} catch {
+  /* Tab storage is optional. */
+}
+$('autoUse').onchange = () => {
+  try {
+    sessionStorage.setItem(
+      deliveryKey,
+      $('autoUse').checked ? 'auto' : 'manual',
+    );
+  } catch {
+    /* Keep the in-page setting. */
+  }
+  preview();
+  deliveryControls();
+};
+for (const button of $('choices').querySelectorAll('button')) {
+  button.onclick = safe(() => {
+    if ($('choices').hidden) return;
+    const text = $('text').value;
+    return act(
+      { kind: 'text', text, signal: button.dataset.signal },
+      Boolean(text.trim()),
+    );
+  });
+}
 $('text').oninput = () => {
   const el = $('text');
   el.style.height = 'auto';
@@ -463,13 +539,16 @@ bind('send', send);
 bind('answer', () =>
   Object.keys(patch()).length
     ? act({ kind: 'text', signal: 'continue', text: '', patch: patch() })
-    : act({
-        kind: 'answer',
-        field: session.memory.answer.field,
-        ...($('text').value.trim()
-          ? { text: answerValue() }
-          : { fromTurn: session.memory.lastNote.turn }),
-      }),
+    : act(
+        {
+          kind: 'answer',
+          field: session.memory.answer.field,
+          ...($('text').value.trim()
+            ? { text: answerValue() }
+            : { fromTurn: session.memory.lastNote.turn }),
+        },
+        Boolean($('text').value.trim()),
+      ),
 );
 bind('factButton', () => {
   $('facts').hidden = !$('facts').hidden;
@@ -789,7 +868,8 @@ bind('travel', async () => {
       if (step.suggestion) {
         put(past, 'strong', 'DORA   ·   ' + title(step.suggestion.objective));
         put(past, 'p', step.suggestion.text);
-      } else put(past, 'p', 'No suggestion · ' + title(step.phase));
+      } else if (input?.kind !== 'used')
+        put(past, 'p', 'No suggestion · ' + title(step.phase));
     }
     past.scrollTop = past.scrollHeight;
     put(
