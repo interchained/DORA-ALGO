@@ -1,10 +1,22 @@
-# Concierge Intelligence — engine-only integration handoff
+# DORA — Concierge Engine
 
-Version 1.0.0 | Interchained | compiled ES2022 ESM and CommonJS
+Version 1.1.0 | Interchained | compiled ES2022 ESM and CommonJS
 
-Public edition: the wording bank uses placeholders ({{conciergeNumber}}, {{businessName}}, {{hostName}}) where the original deployment's own details went; substitute your own before use. © INTERCHAINED LLC — licensed under GPLv3 (see LICENSE).
+Public edition. © INTERCHAINED LLC — GPLv3 (see LICENSE).
 
-This is a pure, synchronous conversational reasoning library. No UI, network, database, CRM adapter, speech recognition, LLM, outreach policy, contact permissions or API keys. The host application owns those concerns and all external effects. The supplied wording bank is source-editable and compiled into the engine.
+Read [DORA-SPEC.md](DORA-SPEC.md) for transition rules, appointment evidence, migration and performance measurements. Configure and review the wording pack before use. The generic defaults assume a salon owner speaking on a direct line.
+
+This is a pure, synchronous conversational reasoning library. No UI, network, database, CRM adapter, speech recognition, LLM, outreach policy, contact permissions or API keys. The host application owns those concerns and all external effects. The host can override the built-in wording per session.
+
+See the [engineering roadmap](ROADMAP.md) for acceptance criteria and open work.
+
+## Evaluation
+
+Download [DORA-Eval-Lab.html](DORA-Eval-Lab.html) and open it locally to run manual, semi-automatic and scheduled simulations. [Testing and teacher handoff](eval/lab/README.md) explains how to export the blind packet, preserve private evidence and import grades.
+
+In a Git checkout, run `npm run test:eval` and `npm run eval` after the build and engine tests. The [evaluation protocol](eval/SPEC.md) and [reference result](eval/reports/1.1.0-da9cca1.json) separate engineering checks from release approval. The public scenarios contain synthetic conversations.
+
+The [Phase II results](eval/phase2/FINDINGS.md) preserve two missed decisions and the corrected run. Run `npm run test:phase2` to check the frozen public challenges on the current distribution. For in-flight sessions pin the exact artifact, since the planner changed within the 1.1 branch.
 
 ## Integration
 
@@ -16,6 +28,9 @@ import { createSession, current, dispatch, exportRecord, replay, catalog }
 
 let state = createSession('opaque-stable-session-id', {
   guest: 'Jennifer', familiarity: 'cohost', concierge: 'unknown'
+}, {
+  hostName: 'Taylor', cohostName: 'Sam', businessName: 'Example Studio',
+  conciergeNumber: '555-0100'
 });
 let suggestion = current(state); // initial opening
 state = dispatch(state, { type: 'used', token: suggestion.token });
@@ -34,11 +49,12 @@ console.log(exportRecord(state)); // data only, no writes
 
 ## Public contract
 
-- `createSession(seed, context?)`: initialize immutable-by-convention serializable state. Use a stable opaque unique session ID, not a guest's personal information.
+- `createSession(seed, context?, pack?)`: initialize immutable-by-convention serializable state. Use a stable opaque unique session ID, not a guest's personal information.
 - `current(state)`: return the active script, its reasoning objective, reason, variant/cycle, and revision token; null when awaiting a response or closed.
-- `dispatch(state, event)`: returns a new state without mutating the input. `observe` supplies a typed guest signal and optional factual context patch; new signals rebuild the objective queue. `continue` resumes remaining objectives while reevaluating known context. `replace` rotates wording for the active objective only. `used` records delivery and waits for another observation; it does not imply guest agreement or a booking. `end` closes the session. Use the token from the latest `current` result with `replace`/`used`. Tokens are revision guards within a session, not authentication credentials.
-- `replay(seed, context, events)`: reconstruct state deterministically from an event stream. The host must persist the original seed/context/events and engine version for exact replay.
-- `catalog()`: lists all objectives and variant counts.
+- `dispatch(state, event)`: returns a new state without mutating the input. `observe` supplies a typed guest signal and optional factual context patch; new signals rebuild the objective queue. `continue` reevaluates the foreground. Use `suspend` to save unfinished work, `resume` to replan the latest saved intent once the foreground queue is empty, or `discard` to drop the saved intent. `replace` rotates wording for the active objective only. `used` records delivery and waits for another observation; it does not imply guest agreement or a booking. `end` closes the session. Use the token from the latest `current` result with `replace`/`used`. Tokens are revision guards within a session, not authentication credentials.
+- `replay(seed, context, events, pack?)`: reconstruct state deterministically from an event stream. The host must persist the original seed/context/events/pack and engine version for exact replay.
+- `traceReplay(seed, context, events, pack?)` reconstructs the evidence behind each decision. See the [audit example](DORA-SPEC.md#reconstructing-a-decision).
+- `catalog(pack?)`: lists all objectives and variant counts.
 - `exportRecord(state)`: produces a serializable snapshot for host integration, not a CRM write or booking confirmation.
 
 The host must supply trustworthy observations. It owns eligibility, compliance, termination policy, persistence, identity matching, actual booking verification and rendering. Never treat a suggested script or delivered wording as proof that a guest answered or accepted anything. A `completed` entry records an objective delivered by the operator, not guest comprehension. Session state is not a security boundary.

@@ -1,0 +1,24 @@
+name: Engine
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci --ignore-scripts
+      - run: rm -rf dist && npm run build
+      - run: git diff --exit-code -- dist
+      - run: npm test
+      - run: npm run test:eval
+      - run: npm run eval
+      - run: npm run test:phase2
+      - run: npm run test:lab
+      - run: npm run lab && git diff --exit-code -- DORA-Eval-Lab.html

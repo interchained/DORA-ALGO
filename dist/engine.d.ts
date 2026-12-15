@@ -1,5 +1,5 @@
 /** Concierge Intelligence — offline deterministic engine, no I/O. */
-export declare const VERSION = "1.0.0";
+export declare const VERSION = "1.1.0";
 declare const BANK: {
     readonly open: {
         readonly label: "Warm introduction";
@@ -10,13 +10,13 @@ declare const BANK: {
     readonly owner: {
         readonly label: "Establish ownership";
         readonly why: "Clarify who you are only when familiarity is absent or uncertain.";
-        readonly a: readonly ["My co-host, Alex, and I took ownership of {{businessName}} earlier this year.", "Alex and I are the owners of {{businessName}} now.", "I’m {{hostName}}, one of the owners of {{businessName}}, alongside my co-host Alex."];
+        readonly a: readonly ["I wanted to introduce myself as one of the owners of {{businessName}}.", "I’m one of the owners here at {{businessName}}.", "I’m {{hostName}}, one of the owners of {{businessName}}, alongside {{cohostName}}."];
         readonly b: readonly ["I wanted to personally introduce myself and let you know we’re here if you need anything.", "We’d love to make it easier for you to reach us directly.", "I’m reaching out personally to reconnect with our guests and share our updated contact information."];
     };
     readonly cohost: {
         readonly label: "Bridge through your co-host";
         readonly why: "Build on the existing relationship rather than restarting it.";
-        readonly a: readonly ["I’m {{hostName}}, and I run {{businessName}} together with my co-host, Alex.", "You may know my co-host, Alex. I’m {{hostName}}, and we’re the owners of {{businessName}}."];
+        readonly a: readonly ["I’m {{hostName}}, and I run {{businessName}} together with my co-host, {{cohostName}}.", "You may know my co-host, {{cohostName}}. I’m {{hostName}}, and we’re the owners of {{businessName}}."];
         readonly b: readonly ["I wanted to make sure you have a direct way to reach us.", "I’m happy to help coordinate anything you need with the salon.", "I wanted to say hello and let you know I’m available to assist you."];
     };
     readonly reconnect: {
@@ -29,7 +29,7 @@ declare const BANK: {
         readonly label: "Establish concierge access";
         readonly why: "Provide a useful contact channel without making an appointment a condition.";
         readonly a: readonly ["We’ve set up a dedicated concierge line: {{conciergeNumber}}.", "Our new direct call and text number is {{conciergeNumber}}.", "You can now reach our concierge directly at {{conciergeNumber}}."];
-        readonly b: readonly ["Our main salon number hasn’t changed; this is another way to reach us for help.", "You’re welcome to call or text whenever you need help with an appointment or a question.", "We’d be happy to help coordinate your visits whenever you need us."];
+        readonly b: readonly ["Please feel free to save it for when you need us.", "You’re welcome to call or text whenever you need help with an appointment or a question.", "We’d be happy to help coordinate your visits whenever you need us."];
     };
     readonly discover: {
         readonly label: "Discover an actual need";
@@ -94,14 +94,14 @@ declare const BANK: {
     readonly occasion: {
         readonly label: "Explore future timing";
         readonly why: "Let the guest determine the timeline and whether a consultation is helpful.";
-        readonly a: readonly ["That sounds like something we could help you plan for.", "We’d love to help whenever the timing is right.", "We can certainly work with your timeline."];
+        readonly a: readonly ["That sounds like something we could help you plan for.", "We’d love to help whenever the timing is right.", "I’d be happy to discuss your timeline."];
         readonly b: readonly ["Would a consultation ahead of time be useful to you?", "When would you ideally want to start planning your hair?", "Is there a timeframe you’d like us to keep in mind?"];
     };
     readonly booked: {
         readonly label: "Support existing appointment";
         readonly why: "Avoid duplicate bookings; offer preparation or changes only if requested.";
-        readonly a: readonly ["Wonderful, we’re looking forward to seeing you.", "That’s great — I’m glad you’re already scheduled.", "Perfect, then this is a good chance to reconnect."];
-        readonly b: readonly ["Is there anything you’d like us to know before your visit?", "If you need to make any changes, we’d be happy to help.", "Please let us know if there’s anything we can help prepare for your appointment."];
+        readonly a: readonly ["Thanks for letting me know.", "I appreciate the update.", "I’m glad we could connect."];
+        readonly b: readonly ["Would you like me to check the details?", "If you need to make any changes, we’d be happy to help.", "Is there anything you’d like me to look into?"];
     };
     readonly notready: {
         readonly label: "Leave the door open";
@@ -129,7 +129,7 @@ declare const BANK: {
     };
 };
 export type Objective = keyof typeof BANK;
-export type Signal = 'start' | 'warm' | 'new' | 'ready' | 'busy' | 'timing' | 'price' | 'elsewhere' | 'complaint' | 'occasion' | 'booked' | 'notready' | 'skeptic' | 'voicemail' | 'done' | 'continue' | 'recovery_requested';
+export type Signal = 'unknown' | 'start' | 'warm' | 'new' | 'ready' | 'busy' | 'timing' | 'price' | 'elsewhere' | 'complaint' | 'occasion' | 'booked' | 'notready' | 'skeptic' | 'voicemail' | 'done' | 'continue' | 'recovery_requested';
 export type Familiarity = 'unknown' | 'new' | 'host' | 'cohost' | 'both';
 export type Concierge = 'unknown' | 'provided' | 'known' | 'declined';
 export interface Context {
@@ -151,9 +151,25 @@ export interface Script {
     cycle: number;
     token: string;
 }
+export interface Pack {
+    hostName?: string;
+    businessName?: string;
+    cohostName?: string;
+    conciergeNumber?: string;
+    wording?: Partial<Record<Objective, string[]>>;
+}
+export type Suppression = 'missing-details' | 'verified-appointment' | 'reported-appointment' | 'delivered' | 'known' | 'declined';
 export interface State {
+    reasons: Partial<Record<Objective, Suppression>>;
+    pack: Pack;
+    intent: Signal;
+    suspended: Signal[];
+    achieved: Objective[];
+    suppressed: Objective[];
+    observations: Signal[];
     version: string;
     seed: string;
+    appointmentReported: boolean;
     context: Context;
     signal: Signal;
     queue: Objective[];
@@ -168,8 +184,10 @@ export interface State {
 }
 export type Event = {
     type: 'observe';
-    signal: Signal;
+    signal: Signal | readonly Signal[];
     patch?: Patch;
+} | {
+    type: 'suspend' | 'resume' | 'discard';
 } | {
     type: 'replace';
     token: string;
@@ -179,20 +197,52 @@ export type Event = {
 } | {
     type: 'end';
 };
-export declare function createSession(seed: string, context?: Patch): State;
+export declare function createSession(seed: string, context?: Patch, pack?: Pack): State;
 export declare function current(s: State): Script | null;
-/** Pure transition. No timestamps, randomness, I/O, automatic CRM writes or inferred facts. */
+/** Pure transition. No timestamps, randomness, I/O or external actions. */
 export declare function dispatch(state: State, event: Event): State;
-export declare function replay(seed: string, context: Patch, events: readonly Event[]): State;
-export declare function catalog(): {
+export declare function replay(seed: string, context: Patch, events: readonly Event[], pack?: Pack): State;
+export declare function catalog(pack?: Pack): {
     id: Objective;
     label: "Warm introduction" | "Establish ownership" | "Bridge through your co-host" | "Reconnect naturally" | "Establish concierge access" | "Discover an actual need" | "Clarify service" | "Clarify stylist preference" | "Establish timing" | "Offer booking assistance" | "Respect their time" | "Explore service and budget transparently" | "Respect their current stylist" | "Listen to service feedback" | "Offer an appropriate recovery path" | "Explore future timing" | "Support existing appointment" | "Leave the door open" | "Offer independent verification" | "Brief voicemail" | "Warm close";
     reason: "Identify yourself and the salon without assuming the guest knows you." | "Clarify who you are only when familiarity is absent or uncertain." | "Build on the existing relationship rather than restarting it." | "Acknowledge familiarity and give the guest room to speak." | "Provide a useful contact channel without making an appointment a condition." | "Ask one open question; avoid assuming service or readiness." | "Establish the desired service before offering an appointment." | "Preserve the guest’s relationship with a preferred stylist." | "Discover scheduling needs; no unverified promises of availability." | "Only offer to check availability; confirm the actual booking in the CRM." | "The guest said they cannot talk; acknowledge and allow a callback preference to be observed." | "Offer consultation or pricing clarity without inventing discounts." | "Do not pressure the guest to leave a relationship they value." | "Prioritize listening and accountability over booking." | "Offer owner assistance without promising compensation or a result." | "Let the guest determine the timeline and whether a consultation is helpful." | "Avoid duplicate bookings; offer preparation or changes only if requested." | "Respect that the guest does not currently want to book." | "Clearly explain the owner outreach and allow verification via established channels." | "Keep the message non-sensitive and do not assume permission for further outreach." | "Close the conversation without introducing unnecessary new asks.";
     variants: number;
 }[];
 export declare function exportRecord(s: State): {
+    decision: {
+        intent: Signal;
+        observations: Signal[];
+        suspended: Signal[];
+        achieved: ("time" | "open" | "verify" | "style" | "close" | "busy" | "price" | "elsewhere" | "complaint" | "occasion" | "booked" | "notready" | "voicemail" | "cohost" | "owner" | "reconnect" | "concierge" | "discover" | "service" | "booking" | "recovery")[];
+        reasons: {
+            time?: Suppression | undefined;
+            open?: Suppression | undefined;
+            verify?: Suppression | undefined;
+            style?: Suppression | undefined;
+            close?: Suppression | undefined;
+            busy?: Suppression | undefined;
+            price?: Suppression | undefined;
+            elsewhere?: Suppression | undefined;
+            complaint?: Suppression | undefined;
+            occasion?: Suppression | undefined;
+            booked?: Suppression | undefined;
+            notready?: Suppression | undefined;
+            voicemail?: Suppression | undefined;
+            cohost?: Suppression | undefined;
+            owner?: Suppression | undefined;
+            reconnect?: Suppression | undefined;
+            concierge?: Suppression | undefined;
+            discover?: Suppression | undefined;
+            service?: Suppression | undefined;
+            booking?: Suppression | undefined;
+            recovery?: Suppression | undefined;
+        };
+        suppressed: ("time" | "open" | "verify" | "style" | "close" | "busy" | "price" | "elsewhere" | "complaint" | "occasion" | "booked" | "notready" | "voicemail" | "cohost" | "owner" | "reconnect" | "concierge" | "discover" | "service" | "booking" | "recovery")[];
+        revision: number;
+    };
     schema: string;
     engineVersion: string;
+    appointmentReported: boolean;
     context: {
         guest: string;
         familiarity: Familiarity;
@@ -217,5 +267,77 @@ export declare function exportRecord(s: State): {
         };
     }[];
     nextObjectives: ("time" | "open" | "verify" | "style" | "close" | "busy" | "price" | "elsewhere" | "complaint" | "occasion" | "booked" | "notready" | "voicemail" | "cohost" | "owner" | "reconnect" | "concierge" | "discover" | "service" | "booking" | "recovery")[];
+};
+/** Opt-in evidence reconstruction. No audit trail is retained by live dispatch. */
+export declare function traceReplay(seed: string, context: Patch, events: readonly Event[], pack?: Pack): {
+    schema: string;
+    engineVersion: string;
+    inputs: {
+        seed: string;
+        context: {
+            guest?: string | undefined;
+            familiarity?: Familiarity | undefined;
+            concierge?: Concierge | undefined;
+            service?: string | undefined;
+            stylist?: string | undefined;
+            availability?: string | undefined;
+            existingAppointment?: boolean | undefined;
+        };
+        pack: Pack;
+    };
+    steps: {
+        revision: number;
+        event: Event | null;
+        phase: "active" | "closed" | "awaiting";
+        intent: Signal;
+        context: {
+            guest: string;
+            familiarity: Familiarity;
+            concierge: Concierge;
+            service: string;
+            stylist: string;
+            availability: string;
+            existingAppointment: boolean;
+        };
+        sources: {
+            concierge?: number | undefined;
+            service?: number | undefined;
+            guest?: number | undefined;
+            familiarity?: number | undefined;
+            stylist?: number | undefined;
+            availability?: number | undefined;
+            existingAppointment?: number | undefined;
+        };
+        reportRevision: number | null;
+        observations: Signal[];
+        suspended: Signal[];
+        achieved: ("time" | "open" | "verify" | "style" | "close" | "busy" | "price" | "elsewhere" | "complaint" | "occasion" | "booked" | "notready" | "voicemail" | "cohost" | "owner" | "reconnect" | "concierge" | "discover" | "service" | "booking" | "recovery")[];
+        delivered: ("time" | "open" | "verify" | "style" | "close" | "busy" | "price" | "elsewhere" | "complaint" | "occasion" | "booked" | "notready" | "voicemail" | "cohost" | "owner" | "reconnect" | "concierge" | "discover" | "service" | "booking" | "recovery")[];
+        suppression: {
+            time?: Suppression | undefined;
+            open?: Suppression | undefined;
+            verify?: Suppression | undefined;
+            style?: Suppression | undefined;
+            close?: Suppression | undefined;
+            busy?: Suppression | undefined;
+            price?: Suppression | undefined;
+            elsewhere?: Suppression | undefined;
+            complaint?: Suppression | undefined;
+            occasion?: Suppression | undefined;
+            booked?: Suppression | undefined;
+            notready?: Suppression | undefined;
+            voicemail?: Suppression | undefined;
+            cohost?: Suppression | undefined;
+            owner?: Suppression | undefined;
+            reconnect?: Suppression | undefined;
+            concierge?: Suppression | undefined;
+            discover?: Suppression | undefined;
+            service?: Suppression | undefined;
+            booking?: Suppression | undefined;
+            recovery?: Suppression | undefined;
+        };
+        queue: ("time" | "open" | "verify" | "style" | "close" | "busy" | "price" | "elsewhere" | "complaint" | "occasion" | "booked" | "notready" | "voicemail" | "cohost" | "owner" | "reconnect" | "concierge" | "discover" | "service" | "booking" | "recovery")[];
+        suggestion: Script | null;
+    }[];
 };
 export {};

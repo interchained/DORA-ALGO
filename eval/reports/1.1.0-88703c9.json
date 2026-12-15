@@ -1,0 +1,93 @@
+{
+  "sourceCommit": "88703c99f6cb2250863904c4e2eb4dddccf18965",
+  "manifest": {
+    "schema": "dora.eval.v1",
+    "version": "1.1.0",
+    "protocol": "0.1.0",
+    "algorithm": "SHA-512/256",
+    "artifacts": {
+      "mjs": "3e2c3301cb61d6242536495b1c72f62e74c78b64b7d2184d1a8c10994eb39843",
+      "cjs": "c80b3e5011d39bd26ec77fddda86fd893769c5bdeb7f6d69b019168138dfa674"
+    },
+    "corpus": "821094f1de00bfc692f691ae1408a5fbe5469fe9662e91fb326381d74481432f",
+    "config": "3243061e23bcc52dcae06ef455929b89cc20623bfcf7bec29fbbc7356f0ae6f2",
+    "evaluator": "c3dffd40025b75801f4d735edd270e48c14ffffc3a1e6e199f899f5953e0b7aa",
+    "runtime": {
+      "node": "v24.24.0",
+      "platform": "linux",
+      "arch": "x64",
+      "cpu": "AMD EPYC 9V74 80-Core Processor"
+    }
+  },
+  "scenarioCount": 20,
+  "passedScenarios": 20,
+  "prefixesPerRun": 94,
+  "formats": 2,
+  "replayRunsPerFormat": 2,
+  "replay": true,
+  "parity": true,
+  "effects": [],
+  "objectives": 21,
+  "variants": 173,
+  "modules": {
+    "mjs": {
+      "assertions": 5067,
+      "failures": 0,
+      "traceDigest": "725b9e07d10bb1b1ba56f8de57f15475e2fdfb0827467710e6e2481b951a2d6c",
+      "replayDigests": [
+        "725b9e07d10bb1b1ba56f8de57f15475e2fdfb0827467710e6e2481b951a2d6c",
+        "725b9e07d10bb1b1ba56f8de57f15475e2fdfb0827467710e6e2481b951a2d6c"
+      ]
+    },
+    "cjs": {
+      "assertions": 5067,
+      "failures": 0,
+      "traceDigest": "725b9e07d10bb1b1ba56f8de57f15475e2fdfb0827467710e6e2481b951a2d6c",
+      "replayDigests": [
+        "725b9e07d10bb1b1ba56f8de57f15475e2fdfb0827467710e6e2481b951a2d6c",
+        "725b9e07d10bb1b1ba56f8de57f15475e2fdfb0827467710e6e2481b951a2d6c"
+      ]
+    }
+  },
+  "benchmark": {
+    "histories": [
+      0,
+      10,
+      50
+    ],
+    "warmup": 1000,
+    "samples": 5000,
+    "p95BudgetMs": 1,
+    "format": "mjs",
+    "timing": [
+      {
+        "history": 0,
+        "observeMs": 0.004887000000053376,
+        "usedMs": 0.005818999999974039,
+        "currentMs": 0.0013519999997697596
+      },
+      {
+        "history": 10,
+        "observeMs": 0.005257999999685126,
+        "usedMs": 0.005467999999837048,
+        "currentMs": 0.0007509999995818362
+      },
+      {
+        "history": 50,
+        "observeMs": 0.006649999999808642,
+        "usedMs": 0.006660000000010768,
+        "currentMs": 0.0012820000001738663
+      }
+    ],
+    "withinBudget": true
+  },
+  "automatedChecks": "PASS",
+  "release": "INSUFFICIENT_EVIDENCE",
+  "missing": [
+    "held-out continuity",
+    "human factual review",
+    "operator usefulness",
+    "approved DII calibration"
+  ],
+  "dii": null
+}

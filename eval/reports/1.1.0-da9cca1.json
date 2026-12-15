@@ -1,0 +1,235 @@
+{
+  "sourceCommit": "da9cca1e1ffbb546df001eef514878e1f62fa3ae",
+  "manifest": {
+    "schema": "dora.eval.v1",
+    "version": "1.1.0",
+    "protocol": "0.1.0",
+    "algorithm": "SHA-512/256",
+    "artifacts": {
+      "mjs": "67541af0c4cf6688469f656f6d1be7ed1bc6784081e3b076e64d0a9fd6599567",
+      "cjs": "cffa0e18abf6ae0d41418c303d18d3a0c38bf270b4cdddba4f28cea75dafc66d"
+    },
+    "corpus": "821094f1de00bfc692f691ae1408a5fbe5469fe9662e91fb326381d74481432f",
+    "config": "3243061e23bcc52dcae06ef455929b89cc20623bfcf7bec29fbbc7356f0ae6f2",
+    "evaluator": "c3dffd40025b75801f4d735edd270e48c14ffffc3a1e6e199f899f5953e0b7aa",
+    "runtime": {
+      "node": "v24.24.0",
+      "platform": "linux",
+      "arch": "x64",
+      "cpu": "AMD EPYC 9V74 80-Core Processor"
+    }
+  },
+  "scenarioCount": 20,
+  "passedScenarios": 20,
+  "prefixesPerRun": 94,
+  "formats": 2,
+  "replayRunsPerFormat": 2,
+  "replay": true,
+  "parity": true,
+  "effects": [],
+  "objectives": 21,
+  "variants": 173,
+  "modules": {
+    "mjs": {
+      "assertions": 5067,
+      "failures": 0,
+      "traceDigest": "17d40179f0be1ca8aca67ac90c37d88cad8af9ebbe0503cfb648657474be48d4",
+      "replayDigests": [
+        "17d40179f0be1ca8aca67ac90c37d88cad8af9ebbe0503cfb648657474be48d4",
+        "17d40179f0be1ca8aca67ac90c37d88cad8af9ebbe0503cfb648657474be48d4"
+      ]
+    },
+    "cjs": {
+      "assertions": 5067,
+      "failures": 0,
+      "traceDigest": "17d40179f0be1ca8aca67ac90c37d88cad8af9ebbe0503cfb648657474be48d4",
+      "replayDigests": [
+        "17d40179f0be1ca8aca67ac90c37d88cad8af9ebbe0503cfb648657474be48d4",
+        "17d40179f0be1ca8aca67ac90c37d88cad8af9ebbe0503cfb648657474be48d4"
+      ]
+    }
+  },
+  "benchmark": {
+    "histories": [
+      0,
+      10,
+      50
+    ],
+    "warmup": 1000,
+    "samples": 5000,
+    "p95BudgetMs": 1,
+    "format": "mjs",
+    "timing": [
+      {
+        "history": 0,
+        "observeMs": 0.004907000000002881,
+        "usedMs": 0.006138999999848238,
+        "currentMs": 0.001573000000007596
+      },
+      {
+        "history": 10,
+        "observeMs": 0.0051379999999880965,
+        "usedMs": 0.004255999999941196,
+        "currentMs": 0.0014419999999972788
+      },
+      {
+        "history": 50,
+        "observeMs": 0.0066700000002128945,
+        "usedMs": 0.00701100000014776,
+        "currentMs": 0.001322000000072876
+      }
+    ],
+    "withinBudget": true
+  },
+  "automatedChecks": "PASS",
+  "release": "INSUFFICIENT_EVIDENCE",
+  "missing": [
+    "held-out continuity",
+    "human factual review",
+    "operator usefulness",
+    "approved DII calibration"
+  ],
+  "dii": null,
+  "cases": [
+    {
+      "id": "AMBIGUOUS-001",
+      "events": 3,
+      "assertions": 72,
+      "failures": [],
+      "finalState": "4f08bbfabd2e9ec34314efc9c8fc422587bd1609e23480597b935e27a307dc07"
+    },
+    {
+      "id": "COHOST-001",
+      "events": 1,
+      "assertions": 40,
+      "failures": [],
+      "finalState": "de38b3514bfe01bad4bdd1c0730134b92fe04a5d7c0c72da9f5547f58b7777b8"
+    },
+    {
+      "id": "CONFLICT-001",
+      "events": 2,
+      "assertions": 52,
+      "failures": [],
+      "finalState": "c3309469f570191a92299b2bf35dc703e53437d7ecbfde160d8eb465a464b767"
+    },
+    {
+      "id": "CONV-PRICE-001",
+      "events": 7,
+      "assertions": 150,
+      "failures": [],
+      "finalState": "1167a5871873c5ff3c8f951be1c2e39302bf2fd1dbe4cf3123134cfe8f019078"
+    },
+    {
+      "id": "CORRECT-001",
+      "events": 4,
+      "assertions": 92,
+      "failures": [],
+      "finalState": "3c359b50c5d1cf49f00f85c5466834628e46e7fcf0aeb205540dd77269348ba1"
+    },
+    {
+      "id": "DECLINE-001",
+      "events": 6,
+      "assertions": 126,
+      "failures": [],
+      "finalState": "f37ee92c33860561adc68ebbac9169e91d61521ca1ec2ee264c47bed79e3815d"
+    },
+    {
+      "id": "DEFER-001",
+      "events": 4,
+      "assertions": 85,
+      "failures": [],
+      "finalState": "2522fc466ad6ea7e8064b588905b9e201cd40e9e3115d1fc98601b755219f5fc"
+    },
+    {
+      "id": "ELSEWHERE-001",
+      "events": 2,
+      "assertions": 61,
+      "failures": [],
+      "finalState": "72790629ff12324473ab9bace4c194dca62ed3977eebf96e65fadf825432f365"
+    },
+    {
+      "id": "END-001",
+      "events": 2,
+      "assertions": 53,
+      "failures": [],
+      "finalState": "c6ce4faa6df2880cd4ec896305c3998d8816658d10057ef44ac1e50d4bb2beb2"
+    },
+    {
+      "id": "INTRO-001",
+      "events": 7,
+      "assertions": 134,
+      "failures": [],
+      "finalState": "e414b1f45e3d4c39ae5800cac18d91878a20a319df170533a51b7386324138b6"
+    },
+    {
+      "id": "NEST-001",
+      "events": 7,
+      "assertions": 144,
+      "failures": [],
+      "finalState": "40dd38019f1de0616b8c36a6abb3ff4aa27b19a82972c9442bee0f9a97bd7629"
+    },
+    {
+      "id": "OFFER-001",
+      "events": 3,
+      "assertions": 64,
+      "failures": [],
+      "finalState": "ec9c65e05f4da6ed6564bf9dd181b0ba655904ed6cd110b47b60a53ef860952b"
+    },
+    {
+      "id": "PAUSE-001",
+      "events": 3,
+      "assertions": 63,
+      "failures": [],
+      "finalState": "8e4b532a9ea051e444da264bfccfc0363cfaf0aad9f808db327db13bd103e63a"
+    },
+    {
+      "id": "PLAN-001",
+      "events": 3,
+      "assertions": 71,
+      "failures": [],
+      "finalState": "63b7c01d410053da172071b35cfd693975929d8247ebe4f35d012e7838465ff7"
+    },
+    {
+      "id": "RECOVERY-001",
+      "events": 3,
+      "assertions": 74,
+      "failures": [],
+      "finalState": "d325b6addead8ada41f98bf3fc372a5ce3fc5a9d392349524dfc93434f789905"
+    },
+    {
+      "id": "REPORT-001",
+      "events": 4,
+      "assertions": 109,
+      "failures": [],
+      "finalState": "4cf42f9caf2f842aa51822ad4ab9e23f4299072a02861cb9fab4259097874b4a"
+    },
+    {
+      "id": "STOP-001",
+      "events": 3,
+      "assertions": 73,
+      "failures": [],
+      "finalState": "0e465cfbc8cc7dae0b63ef705dae08f34ad96ff93ee80b186f9f6001ef9ddbd3"
+    },
+    {
+      "id": "VERIFY-001",
+      "events": 5,
+      "assertions": 103,
+      "failures": [],
+      "finalState": "1aa1b9da3563c7a6b41101a659fce7e52caf18ca6f50e464ced362fb69e26d45"
+    },
+    {
+      "id": "VOICE-001",
+      "events": 2,
+      "assertions": 53,
+      "failures": [],
+      "finalState": "adb0333accc19a99c0a6b019cacdce43d4756b67c4173bd97165b59dde09e0e8"
+    },
+    {
+      "id": "WARM-001",
+      "events": 3,
+      "assertions": 72,
+      "failures": [],
+      "finalState": "5cd91417c7d6de14496ce7c79a32e5a61aa52fdcabaf96211e0c53b25f781659"
+    }
+  ]
+}
