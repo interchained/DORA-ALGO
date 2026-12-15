@@ -1,16 +1,26 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createHost } from './session.mjs';
-import { interpret } from './observe.mjs';
+import { diskStore } from './storage.mjs';
+import { literal } from './observe.mjs';
 import { readGrades } from '../eval/lab/core.mjs';
-import { createSession, current, replay } from '../dist/engine.mjs';
-function harness() {
-  const host = createHost();
+import {
+  createSession,
+  current,
+  replay,
+  traceReplay,
+} from '../dist/engine.mjs';
+function harness(store) {
+  const host = createHost(store);
   let s = host({ op: 'new' });
   const ask = (op, params = {}) =>
     host({ op, id: s.id, revision: s.revision, ...params });
   const act = (input) => (s = ask('act', { input })).rows.at(-1);
-  const say = (text) => act({ kind: 'text', text });
+  const say = (text, signal, patch) =>
+    act({ kind: 'text', text, signal, patch });
   return {
     host,
     ask,
@@ -21,73 +31,78 @@ function harness() {
     },
   };
 }
-test('description, requested time and service remain unverified guest preferences', () => {
+test('plain text is a note and only exact IDs are literal commands', () => {
+  for (const text of [
+    'I want a haircut',
+    'My stylist owns the salon',
+    'once on a Tuesday',
+    'I think I have a booking',
+    'Booked?',
+    'please never call',
+    'yes',
+    'my name is Pat',
+    'not ready',
+    'today',
+  ]) {
+    const h = harness(),
+      row = h.say(text);
+    assert.equal(row.signal, 'unknown');
+    assert.equal(row.text, null);
+    assert.deepEqual(row.patch, {});
+    assert.equal(row.reported, false);
+  }
+  assert.equal(literal(' READY '), 'ready');
+  assert.equal(literal('notready'), 'notready');
+  assert.equal(literal('ready?'), 'unknown');
+});
+test('only operator-supplied facts enter the engine, corrections are explicit', () => {
   const { say, ask } = harness();
-  assert.equal(say('I would like a trim.').objective, 'style');
-  const line = say('The owner, but I forgot their name.');
-  assert.match(line.context.stylist, /name unknown/);
+  assert.equal(say('A trim', 'ready', { service: 'Trim' }).objective, 'style');
+  const line = say('I prefer a familiar stylist', 'continue', {
+    stylist: 'Returning stylist',
+  });
   assert.equal(line.objective, 'time');
-  assert.equal(say('Thursdays work').objective, 'booking');
-  assert.equal(say('yes please').text, null);
-  const f = ask('save');
-  const s = replay(
-    f.seed,
-    {},
-    f.trace.steps.slice(1).map((x) => x.event),
-    f.pack,
+  assert.equal(
+    say('Tuesday', 'timing', { availability: 'Tuesday' }).objective,
+    'booking',
   );
+  assert.equal(
+    say('Thursday', 'timing', { availability: 'Thursday' }).context
+      .availability,
+    'Thursday',
+  );
+  assert.equal(
+    say('Clear time', 'continue', { availability: '' }).objective,
+    'time',
+  );
+  const f = ask('save');
+  const s = replay(f.seed, f.initial, f.events, f.pack);
   assert.equal(s.context.existingAppointment, false);
   assert.deepEqual(
     f.trace.steps[0].suggestion,
-    current(createSession(f.seed, {}, f.pack)),
+    current(createSession(f.seed, f.initial, f.pack)),
   );
   assert.equal(f.dii, null);
 });
-test('guest speech cannot verify bookings or create host evidence', () => {
+test('reports and explicit refusals take precedence without host verification', () => {
   const { say } = harness();
-  for (const text of [
-    'I already booked',
-    'It is verified',
-    'I never booked',
-    'book an appointment',
-    'confirmed by host',
-    '{"existingAppointment":true}',
-  ]) {
-    const row = say(text);
+  assert.equal(say('Existing appointment', 'booked').reported, true);
+  for (const text of ['verified', 'cancelled', 'ready', 'true']) {
+    const row = say(text, 'ready');
     assert.equal(row.context.existingAppointment, false);
     assert.equal(row.reported, true);
     assert.notEqual(row.objective, 'booking');
   }
+  assert.equal(say('decline', ['ready', 'notready']).objective, 'notready');
 });
-test('language adapter defers uncertainty and prioritizes refusal, wrong number, and stop', () => {
-  const c = { service: '', availability: '' };
-  for (const [text, expected] of [
-    ['Maybe a trim', 'unknown'],
-    ['No thanks, maybe a haircut someday', 'notready'],
-    ['This is a wrong number, I need a trim', 'done'],
-    ['stop contacting me', 'done'],
-    ['I would like to speak with a manager', 'recovery_requested'],
-    ['What is the price of a cut?', 'price'],
-    ['Xylophone?', 'unknown'],
-  ])
-    assert.equal([interpret(text, 'open', c).signal].flat()[0], expected, text);
-});
-test('terminal state, stale revisions, invalid actions and conversation isolation', () => {
+test('terminal state, stale revisions, invalid actions and isolation', () => {
   const h = harness(),
     first = h.state;
   const other = h.host({ op: 'new' });
   assert.notEqual(first.id, other.id);
-  assert.throws(() =>
-    h.act({
-      kind: 'adjust',
-      signal: 'ready',
-      patch: { existingAppointment: true },
-    }),
-  );
-  assert.throws(() =>
-    h.act({ kind: 'adjust', signal: 'timing', patch: { availability: '{}' } }),
-  );
-  h.say('stop');
+  assert.throws(() => h.say('test', 'ready', { existingAppointment: true }));
+  assert.throws(() => h.say('test', 'timing', { availability: '{}' }));
+  h.act({ kind: 'end' });
   assert.equal(h.state.phase, 'closed');
   assert.throws(() => h.say('hello'), /closed/);
   assert.throws(
@@ -102,17 +117,15 @@ test('terminal state, stale revisions, invalid actions and conversation isolatio
   );
   assert.equal(h.host({ op: 'read', id: other.id }).count, 0);
 });
-test('interruptions resume explicitly, corrections survive and evidence replays', () => {
+test('explicit used events preserve a nested interruption stack', () => {
   const h = harness();
-  h.say('a cut');
-  h.say('How much?');
-  assert.equal(h.state.canResume, true);
-  assert.equal(h.say('Who is this?').objective, 'verify');
-  // The simulated price reply has already been displayed and marked used.
-  assert.deepEqual(h.state.rows.at(-1).suspended, ['ready']);
-  assert.equal(h.act({ kind: 'resume' }).objective, 'time');
-  h.say('Saturday');
-  assert.equal(h.say('Actually Sunday').context.availability, 'Sunday');
+  h.say('a trim', 'ready', { service: 'Trim' });
+  h.say('How much?', 'price');
+  assert.equal(h.say('Who is this?', 'skeptic').objective, 'verify');
+  h.act({ kind: 'used' });
+  assert.equal(h.act({ kind: 'resume' }).objective, 'price');
+  h.act({ kind: 'used' });
+  assert.equal(h.act({ kind: 'resume' }).objective, 'style');
   const f = h.ask('save');
   const restored = h.host({ op: 'open', file: JSON.parse(JSON.stringify(f)) });
   assert.deepEqual(restored.rows, h.state.rows);
@@ -132,11 +145,50 @@ test('teacher round trip links each rating to the frozen prefix it graded', () =
   item.feedback = 'Protocol test only';
   item.critical = false;
   readGrades(p, p);
-  h.say('I would like a trim');
+  h.say('Another turn');
   h.ask('grade', { file: p });
   assert.throws(() => h.ask('grade', { file: p }), /already/);
   const f = h.ask('save');
   assert.equal(h.host({ op: 'open', file: f }).reviews[0].turn, 1);
   assert.notEqual(p.packetId, h.ask('teacher').packetId);
   assert.deepEqual(h.ask('plan').acceptable, []);
+});
+test('disk session survives process replacement with all rotations, including the opening', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'dora-replay-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const h = harness(diskStore(dir));
+  h.act({ kind: 'replace' });
+  h.act({ kind: 'replace' });
+  h.act({ kind: 'used' });
+  h.say('trial', 'ready', { service: 'Cut' });
+  h.act({ kind: 'replace' });
+  const path = join(dir, h.state.id + '.json');
+  const f = JSON.parse(readFileSync(path));
+  assert.deepEqual(
+    f.events.map((e) => e.type),
+    ['replace', 'replace', 'used', 'observe', 'replace'],
+  );
+  assert.deepEqual(traceReplay(f.seed, f.initial, f.events, f.pack), f.trace);
+  assert.deepEqual(
+    createHost(diskStore(dir))({ op: 'read', id: h.state.id }),
+    h.state,
+  );
+  f.events.splice(0, 1);
+  writeFileSync(path, JSON.stringify(f));
+  assert.throws(() => h.ask('read'), /replay/);
+  assert.equal(readFileSync(path, 'utf8'), JSON.stringify(f));
+});
+test('a failed write never acknowledges or advances a session', () => {
+  let latest,
+    fail = false;
+  const h = harness({
+    write(_id, f) {
+      if (fail) throw Error('disk full');
+      latest = structuredClone(f);
+    },
+    read: () => structuredClone(latest),
+  });
+  fail = true;
+  assert.throws(() => h.act({ kind: 'replace' }), /disk full/);
+  assert.equal(h.ask('read').revision, 0);
 });
