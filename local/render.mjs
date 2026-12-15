@@ -11,7 +11,7 @@ function bundle(path, keys) {
 }
 export function render(offline) {
   const digest = createHash('sha512-256')
-    .update(file('../dist/engine.mjs'))
+    .update(file('../dist/engine.mjs').replace(/\r\n/g, '\n'))
     .digest('hex');
   if (
     digest !==
@@ -36,7 +36,8 @@ export function render(offline) {
               'teacherPacket,readGrades,gradesVersion',
             ),
 
-          'const {createHost}=' + bundle('session.mjs', 'createHost'),
+          'const {createHost,summary}=' +
+            bundle('session.mjs', 'createHost,summary'),
         ]
       : []),
     file('browser.js'),

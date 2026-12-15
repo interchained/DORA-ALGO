@@ -41,6 +41,16 @@ export function selectStore(port) {
     );
   const json = diskStore(dir);
   if (choice === 'json' || !installed()) return { ...json, kind: 'json' };
+  // Set these in the embedded host before loading the native binding so
+  // all launch paths (including Windows and a detached child) agree.
+  process.env.NEDB_PORTAL_READS ??= '1';
+  process.env.NITRO_NEDB_HYDRATION ??= 'true';
+  process.env.NEDB_FAST_FSYNC ??= '1';
+  const settings = {
+    NEDB_PORTAL_READS: process.env.NEDB_PORTAL_READS,
+    NITRO_NEDB_HYDRATION: process.env.NITRO_NEDB_HYDRATION,
+    NEDB_FAST_FSYNC: process.env.NEDB_FAST_FSYNC,
+  };
   const { NedbCore } = createRequire(import.meta.url)('nedb-engine');
   mkdirSync(root, { recursive: true, mode: 0o700 });
   const db = NedbCore.open(root);
@@ -85,6 +95,7 @@ export function selectStore(port) {
   }
   return {
     kind: 'nedb',
+    settings,
     sequence(id) {
       check();
       return cached.get(id)?.sequence ?? null;

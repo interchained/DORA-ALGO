@@ -96,6 +96,7 @@ function serve() {
       const store = selectStore(port);
       host = createHost(store);
       identity.storage = store.kind;
+      if (store.settings) identity.nedb = store.settings;
     } catch (error) {
       console.error(error.message);
       server.close();
@@ -187,17 +188,35 @@ async function client() {
   }
   const rl = createInterface({ input: process.stdin, output: process.stdout });
   console.log(
-    'DORA 1.1 | Simulation only. Sessions saved on this machine.\nEnter /ready I want to book, /timing Friday, /used, /replace, /why, /new, /end or /quit. Plain text defaults to unknown.',
+    'DORA 1.1 | Simulation only. Sessions saved on this machine.\nEnter /ready I want to book, /answer Cut, /memory, /threads, /open ID, /used, /replace, /why, /new, /end or /quit. Plain text defaults to unknown.',
   );
-  let s = await request({ op: 'new' });
+  let s = process.argv[3]
+    ? await request({ op: 'read', id: process.argv[3] })
+    : await request({ op: 'new' });
   const ask = (q) => request({ ...q, id: s.id, revision: s.revision });
   try {
     for (;;) {
       const row = s.rows.at(-1);
       console.log(row.text ? 'DORA  ' + row.text : 'Pause  ' + row.reason);
+      if (s.memory.answer)
+        console.log(
+          '/answer sets ' +
+            s.memory.answer.field +
+            ' using ' +
+            s.memory.answer.signal +
+            '.',
+        );
       if (s.phase === 'closed') break;
       let text = (await rl.question('You   ')).trim();
       if (text === '/quit') break;
+      if (text === '/memory') {
+        console.log(s.id, s.head, s.memory);
+        continue;
+      }
+      if (text === '/threads') {
+        console.table(await request({ op: 'list' }));
+        continue;
+      }
       if (text === '/new') {
         s = await request({ op: 'new' });
         continue;
@@ -212,12 +231,22 @@ async function client() {
         if (text.startsWith('/')) {
           const [code, ...rest] = text.slice(1).split(' ');
           const body = rest.join(' ');
+          if (code === 'open') {
+            s = await request({ op: 'read', id: body });
+            continue;
+          }
           if (
             ['used', 'replace', 'suspend', 'resume', 'discard', 'end'].includes(
               code,
             )
           )
             input = { kind: code };
+          else if (code === 'answer')
+            input = {
+              kind: 'answer',
+              field: s.memory.answer?.field,
+              text: body,
+            };
           else if (code === 'observe') {
             const { signal, patch, text: note = '' } = JSON.parse(body);
             input = { kind: 'text', text: note, signal, patch };

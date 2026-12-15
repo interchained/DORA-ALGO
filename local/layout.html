@@ -135,6 +135,20 @@ textarea::placeholder,input::placeholder{color:#9faeaa}
 @media(max-width:850px){#sigil{height:clamp(93px,19vh,175px)}#hello{margin:20px auto}#hello h1{letter-spacing:-1px}#hello p{font-size:13px}#actions{gap:4px}#actions button{font-size:12px;padding:6px 10px}#messages .copy{font-size:15.5px}}
 @media(max-height:760px){#hello{margin:10px auto 14px}#hello h1{font-size:36px}#sigil{height:110px;margin:0 auto 6px}#hello:not([hidden])+#messages{padding-top:15px;margin-top:14px}}
 @media(max-height:655px){#hello{display:none}}
+#remembered{display:flex;gap:6px;align-items:center;overflow:auto;white-space:nowrap;padding:2px 0 10px;scrollbar-width:thin}
+#remembered button,#remembered span,#answer{font-size:12.5px;color:#f0d59d;padding:5px 9px;border:1px solid #e1c38933;background:#d8b87809;border-radius:9px}
+#remembered button{max-width:240px;display:block;overflow:hidden;text-overflow:ellipsis;flex-shrink:0}
+#remembered button:hover,#answer:hover{background:#d8b87821}
+#remembered .dim{color:#c7d8cf}#answer{margin:0 0 10px;white-space:normal;text-align:left}
+#travel{color:var(--gold)}
+.timeline select{padding:11px;border:1px solid var(--line);background:#22312e;border-radius:9px;width:100%;margin:6px 0 12px;font-size:14px}
+.timeline input{margin:6px 0 12px}.timeline .instant{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.timeline .instant label{flex:1;min-width:200px}
+.timeline .highlight{background:#ecd092;color:#281f0d}
+.past{max-height:clamp(125px,23vh,270px);overflow-y:auto;padding:12px 16px;background:#0d1515;border-radius:12px;overscroll-behavior:contain}
+.past strong{color:#eaca8b;font-size:12px;letter-spacing:.6px}.past p{white-space:pre-wrap}
+.timeline small{display:block;overflow-wrap:anywhere;line-height:1.55;margin-bottom:12px}
+@media(max-width:450px){header{flex-wrap:wrap}#mode{font-size:10px}header button{padding:7px}#remembered{padding-bottom:6px}}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
@@ -154,6 +168,7 @@ textarea::placeholder,input::placeholder{color:#9faeaa}
 <button id="openSession"><svg><use href="#open"/></svg>Open session file</button>
 <div class="caption">Conversations</div>
 <div id="threads"></div>
+<button id="travel" hidden><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.3 7M3 4v7h7M12 7v5l4 2"/></svg>Time travel</button>
 <button id="review"><svg><use href="#book"/></svg>Evaluation</button>
 <button id="data"><svg><use href="#saveIcon"/></svg>Export session</button>
 <div class="account flex"><div class="initials">IC</div><div class="grow"><b>Interchained</b><small>Architect</small></div><span class="two">2 &gt; 1</span></div>
@@ -199,6 +214,7 @@ textarea::placeholder,input::placeholder{color:#9faeaa}
 <div id="messages" role="log" aria-live="polite"></div>
 </div></div>
 <div class="center foot">
+<div id="remembered" aria-label="Thread memory" hidden></div>
 <div id="actions">
 <button id="replace" class="outline"><svg><use href="#rotate"/></svg>Replace</button>
 <button id="used" class="outline">Mark used</button>
@@ -216,6 +232,7 @@ textarea::placeholder,input::placeholder{color:#9faeaa}
 <small>Blank keeps a fact. A single dash clears it. No calendar is connected.</small>
 </div>
 <div id="guide">Choose an observation below. Guest text stays a note.</div>
+<button id="answer" hidden></button>
 <div class="flex"><select id="signal" aria-label="Observation"></select>
 <button id="factButton">+ Facts</button>
 <div class="grow"></div><button class="dark" id="send" aria-label="Send" title="Send"><svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>

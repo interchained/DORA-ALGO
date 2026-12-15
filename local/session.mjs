@@ -199,6 +199,106 @@ function restore(file) {
     grade(s, { ...review, schema: lab.gradesVersion });
   return s;
 }
+// Pure projection of this one replay. A note can be recalled for an explicit
+// answer, but cannot, by itself, establish a fact or advance an objective.
+function continuity(s) {
+  const t = s.state;
+  const facts = [];
+  for (const field of ['service', 'stylist', 'availability']) {
+    if (!t.context[field]) continue;
+    const source = s.rows.findLast((r) => Object.hasOwn(r.patch, field));
+    facts.push({ field, value: t.context[field], turn: source?.revision ?? 0 });
+  }
+  const last = s.rows.at(-1);
+  const note = s.rows.findLast(
+    (r) => r.input.kind === 'text' && r.input.text.trim(),
+  );
+  const data = {
+    facts,
+    paused: [...t.suspended],
+    reported: t.appointmentReported,
+    lastNote: note ? { text: note.input.text, turn: note.revision } : null,
+    answer: null,
+  };
+  if (
+    t.phase === 'closed' ||
+    t.appointmentReported ||
+    t.context.existingAppointment
+  )
+    return data;
+  const booking = (intent) => ['ready', 'timing'].includes(intent);
+  const recall =
+    t.intent === 'unknown' &&
+    t.signal === 'unknown' &&
+    t.suspended.length === 1 &&
+    booking(t.suspended[0]) &&
+    last.input.kind === 'text';
+  const intent = recall ? t.suspended[0] : t.intent;
+  if (booking(intent)) {
+    const row = recall ? s.rows.findLast((r) => r.intent === intent) : last;
+    // Mark used means the question was spoken. Its answer may still be missing.
+    const question =
+      row?.input.kind === 'used' ? s.rows[row.revision - 1] : row;
+    const field =
+      { style: 'stylist', service: 'service', time: 'availability' }[
+        question?.objective
+      ] ??
+      (!question?.objective
+        ? ['service', 'stylist', 'availability'].find((k) => !t.context[k])
+        : null);
+    if (field && !t.context[field]) {
+      data.answer = {
+        field,
+        signal: recall ? intent : 'continue',
+        mode: recall ? 'resume' : 'answer',
+      };
+    }
+  } else if (
+    !t.suspended.length &&
+    !t.context.service &&
+    s.rows.every((r) => ['start', 'unknown', 'warm', 'new'].includes(r.intent))
+  ) {
+    data.answer = { field: 'service', signal: 'ready', mode: 'start' };
+  }
+  return data;
+}
+function operatorInput(s, input) {
+  if (input?.kind !== 'answer') return clean(input);
+  const { answer } = continuity(s);
+  check(
+    answer && input.field === answer.field,
+    'That question is no longer pending.',
+  );
+  const fromNote = Object.hasOwn(input, 'fromTurn');
+  check(
+    Object.keys(input).every((k) =>
+      ['kind', 'field', fromNote ? 'fromTurn' : 'text'].includes(k),
+    ),
+    'Provide just the answer to the selected question.',
+  );
+  const latest = s.rows.at(-1);
+  if (fromNote)
+    check(
+      latest.revision === input.fromTurn &&
+        latest.signal === 'unknown' &&
+        latest.input.kind === 'text' &&
+        !Object.keys(latest.patch).length,
+      'Choose the latest unclassified note.',
+    );
+  const value = fromNote ? latest.input.text : input.text;
+  check(
+    typeof value === 'string' && value.trim(),
+    'Provide just the answer to the selected question.',
+  );
+  // Save the ordinary literal observation, so private v2 sessions and plans
+  // replay independently of this UI shortcut.
+  return clean({
+    kind: 'text',
+    text: fromNote ? '' : value,
+    signal: answer.signal,
+    patch: { [answer.field]: value },
+  });
+}
 function view(s, id) {
   const t = s.state,
     count = s.history.length;
@@ -206,6 +306,7 @@ function view(s, id) {
     id,
     build,
     count,
+    memory: continuity(s),
     phase: t.phase,
     rows: s.rows,
     revision: t.revision,
@@ -233,7 +334,9 @@ export function summary(id, f) {
   const first = f.history.find((e) => e.kind === 'text' && e.text.trim());
   return {
     id,
-    title: first?.text.trim().slice(0, 52) || 'New conversation',
+    title:
+      (f.forkedFrom ? 'Branch #' + f.forkedFrom.sequence + ' · ' : '') +
+      (first?.text.trim().slice(0, 52) || 'New conversation'),
     updated: f.updated,
     count: f.history.length,
     phase: f.trace.steps.at(-1).phase,
@@ -249,6 +352,7 @@ export function createHost(store = memoryStore()) {
   });
   function persist(id, s, revision = s.state.revision, transition = null) {
     const f = save(s);
+    if (s.forkedFrom) f.forkedFrom = s.forkedFrom;
     f.updated = new Date().toISOString();
     f.hostRevision = revision;
     f.transition = transition;
@@ -284,6 +388,7 @@ export function createHost(store = memoryStore()) {
     const saved = store.read(q.id);
     check(saved, 'Session unavailable.');
     const s = restore(saved);
+    s.forkedFrom = saved.forkedFrom;
     let rev = saved.hostRevision ?? s.state.revision;
     check(
       Number.isSafeInteger(rev) && rev >= s.state.revision,
@@ -294,6 +399,14 @@ export function createHost(store = memoryStore()) {
       q.revision === rev,
       'A newer turn exists. Reload the session before continuing.',
     );
+    if (q.op === 'checkpoint') {
+      check(
+        store.sequence && !store.sequence(q.id),
+        'Only a legacy thread needs an initial checkpoint.',
+      );
+      persist(q.id, s, rev, { kind: 'import' });
+      return withStore(s, q.id, rev);
+    }
     if (q.op === 'fork' || q.op === 'rollback') {
       check(store.at && store.sequence, 'NEDB is not enabled.');
       const tip = store.sequence(q.id);
@@ -310,6 +423,7 @@ export function createHost(store = memoryStore()) {
       };
       if (q.op === 'fork') {
         const id = uuid();
+        earlier.forkedFrom = { id: q.id, sequence: q.sequence };
         earlier.key = uuid();
         earlier.packets = [];
         earlier.reviews = [];
@@ -317,11 +431,12 @@ export function createHost(store = memoryStore()) {
         return withStore(earlier, id);
       }
       check(q.sequence !== tip, 'Choose an earlier checkpoint.');
+      earlier.forkedFrom = s.forkedFrom;
       persist(q.id, earlier, rev + 1, move);
       return withStore(earlier, q.id, rev + 1);
     }
     if (q.op === 'act') {
-      apply(s, clean(q.input));
+      apply(s, operatorInput(s, q.input));
       rev++;
     } else if (q.op === 'save') return save(s);
     else if (q.op === 'grade') grade(s, q.file);
