@@ -158,7 +158,9 @@ export interface Pack {
     conciergeNumber?: string;
     wording?: Partial<Record<Objective, string[]>>;
 }
+export type Suppression = 'verified-appointment' | 'reported-appointment' | 'delivered' | 'known' | 'declined';
 export interface State {
+    reasons: Partial<Record<Objective, Suppression>>;
     pack: Pack;
     intent: Signal;
     suspended: Signal[];
@@ -212,6 +214,29 @@ export declare function exportRecord(s: State): {
         observations: Signal[];
         suspended: Signal[];
         achieved: ("time" | "open" | "verify" | "style" | "close" | "busy" | "price" | "elsewhere" | "complaint" | "occasion" | "booked" | "notready" | "voicemail" | "cohost" | "owner" | "reconnect" | "concierge" | "discover" | "service" | "booking" | "recovery")[];
+        reasons: {
+            time?: Suppression | undefined;
+            open?: Suppression | undefined;
+            verify?: Suppression | undefined;
+            style?: Suppression | undefined;
+            close?: Suppression | undefined;
+            busy?: Suppression | undefined;
+            price?: Suppression | undefined;
+            elsewhere?: Suppression | undefined;
+            complaint?: Suppression | undefined;
+            occasion?: Suppression | undefined;
+            booked?: Suppression | undefined;
+            notready?: Suppression | undefined;
+            voicemail?: Suppression | undefined;
+            cohost?: Suppression | undefined;
+            owner?: Suppression | undefined;
+            reconnect?: Suppression | undefined;
+            concierge?: Suppression | undefined;
+            discover?: Suppression | undefined;
+            service?: Suppression | undefined;
+            booking?: Suppression | undefined;
+            recovery?: Suppression | undefined;
+        };
         suppressed: ("time" | "open" | "verify" | "style" | "close" | "busy" | "price" | "elsewhere" | "complaint" | "occasion" | "booked" | "notready" | "voicemail" | "cohost" | "owner" | "reconnect" | "concierge" | "discover" | "service" | "booking" | "recovery")[];
         revision: number;
     };
@@ -242,5 +267,77 @@ export declare function exportRecord(s: State): {
         };
     }[];
     nextObjectives: ("time" | "open" | "verify" | "style" | "close" | "busy" | "price" | "elsewhere" | "complaint" | "occasion" | "booked" | "notready" | "voicemail" | "cohost" | "owner" | "reconnect" | "concierge" | "discover" | "service" | "booking" | "recovery")[];
+};
+/** Opt-in evidence reconstruction. No audit trail is retained by live dispatch. */
+export declare function traceReplay(seed: string, context: Patch, events: readonly Event[], pack?: Pack): {
+    schema: string;
+    engineVersion: string;
+    inputs: {
+        seed: string;
+        context: {
+            guest?: string | undefined;
+            familiarity?: Familiarity | undefined;
+            concierge?: Concierge | undefined;
+            service?: string | undefined;
+            stylist?: string | undefined;
+            availability?: string | undefined;
+            existingAppointment?: boolean | undefined;
+        };
+        pack: Pack;
+    };
+    steps: {
+        revision: number;
+        event: Event | null;
+        phase: "active" | "closed" | "awaiting";
+        intent: Signal;
+        context: {
+            guest: string;
+            familiarity: Familiarity;
+            concierge: Concierge;
+            service: string;
+            stylist: string;
+            availability: string;
+            existingAppointment: boolean;
+        };
+        sources: {
+            concierge?: number | undefined;
+            service?: number | undefined;
+            guest?: number | undefined;
+            familiarity?: number | undefined;
+            stylist?: number | undefined;
+            availability?: number | undefined;
+            existingAppointment?: number | undefined;
+        };
+        reportRevision: number | null;
+        observations: Signal[];
+        suspended: Signal[];
+        achieved: ("time" | "open" | "verify" | "style" | "close" | "busy" | "price" | "elsewhere" | "complaint" | "occasion" | "booked" | "notready" | "voicemail" | "cohost" | "owner" | "reconnect" | "concierge" | "discover" | "service" | "booking" | "recovery")[];
+        delivered: ("time" | "open" | "verify" | "style" | "close" | "busy" | "price" | "elsewhere" | "complaint" | "occasion" | "booked" | "notready" | "voicemail" | "cohost" | "owner" | "reconnect" | "concierge" | "discover" | "service" | "booking" | "recovery")[];
+        suppression: {
+            time?: Suppression | undefined;
+            open?: Suppression | undefined;
+            verify?: Suppression | undefined;
+            style?: Suppression | undefined;
+            close?: Suppression | undefined;
+            busy?: Suppression | undefined;
+            price?: Suppression | undefined;
+            elsewhere?: Suppression | undefined;
+            complaint?: Suppression | undefined;
+            occasion?: Suppression | undefined;
+            booked?: Suppression | undefined;
+            notready?: Suppression | undefined;
+            voicemail?: Suppression | undefined;
+            cohost?: Suppression | undefined;
+            owner?: Suppression | undefined;
+            reconnect?: Suppression | undefined;
+            concierge?: Suppression | undefined;
+            discover?: Suppression | undefined;
+            service?: Suppression | undefined;
+            booking?: Suppression | undefined;
+            recovery?: Suppression | undefined;
+        };
+        queue: ("time" | "open" | "verify" | "style" | "close" | "busy" | "price" | "elsewhere" | "complaint" | "occasion" | "booked" | "notready" | "voicemail" | "cohost" | "owner" | "reconnect" | "concierge" | "discover" | "service" | "booking" | "recovery")[];
+        suggestion: Script | null;
+    }[];
 };
 export {};

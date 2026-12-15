@@ -338,7 +338,14 @@ export interface Pack {
   conciergeNumber?: string;
   wording?: Partial<Record<Objective, string[]>>;
 }
+export type Suppression =
+  | 'verified-appointment'
+  | 'reported-appointment'
+  | 'delivered'
+  | 'known'
+  | 'declined';
 export interface State {
+  reasons: Partial<Record<Objective, Suppression>>;
   pack: Pack;
   intent: Signal;
   suspended: Signal[];
@@ -564,19 +571,29 @@ function activate(s: State): State {
           : 'owner';
   }
   s.suppressed = [];
+  s.reasons = {};
   if (
     (s.appointmentReported || c.existingAppointment) &&
     q.includes('booking')
   ) {
     s.suppressed = q;
+    for (const x of q)
+      s.reasons[x] = c.existingAppointment
+        ? 'verified-appointment'
+        : 'reported-appointment';
     q = ['booked'];
   }
   s.queue = q.filter((x) => {
-    if (
-      s.completed.includes(x) ||
-      s.achieved.includes(x) ||
-      (x === 'concierge' && c.concierge === 'declined')
-    ) {
+    const reason =
+      x === 'concierge' && c.concierge === 'declined'
+        ? 'declined'
+        : s.achieved.includes(x)
+          ? 'known'
+          : s.completed.includes(x)
+            ? 'delivered'
+            : null;
+    if (reason) {
+      s.reasons[x] = reason;
       s.suppressed.push(x);
       return false;
     }
@@ -604,6 +621,7 @@ export function createSession(
     observations: [],
     suspended: [],
     achieved: facts(c),
+    reasons: {},
     suppressed: [],
     queue: [],
     completed: [],
@@ -654,6 +672,7 @@ export function current(s: State): Script | null {
 function close(s: State) {
   s.queue = [];
   s.suppressed = [];
+  s.reasons = {};
   s.suspended = [];
   s.phase = 'closed' as const;
   return s;
@@ -664,6 +683,7 @@ function suspend(s: State) {
   s.suspended.push(s.intent);
   s.intent = 'unknown';
   s.suppressed = [];
+  s.reasons = {};
   s.queue = [];
   s.phase = 'awaiting';
 }
@@ -733,6 +753,7 @@ export function dispatch(state: State, event: Event): State {
     queue: [...state.queue],
     observations: [...state.observations],
     suspended: [...state.suspended],
+    reasons: { ...state.reasons },
     suppressed: [...state.suppressed],
     achieved: [...state.achieved],
     completed: [...state.completed],
@@ -810,6 +831,7 @@ export function exportRecord(s: State) {
       observations: [...s.observations],
       suspended: [...s.suspended],
       achieved: [...s.achieved],
+      reasons: { ...s.reasons },
       suppressed: [...s.suppressed],
       revision: s.revision,
     },
@@ -825,4 +847,52 @@ export function exportRecord(s: State) {
     })),
     nextObjectives: [...s.queue],
   };
+}
+
+/** Opt-in evidence reconstruction. No audit trail is retained by live dispatch. */
+export function traceReplay(
+  seed: string,
+  context: Patch,
+  events: readonly Event[],
+  pack: Pack = {},
+) {
+  if (!Array.isArray(events)) throw new Error('Invalid events');
+  let s = createSession(seed, context, pack);
+  const inputs = { seed, context: { ...context }, pack: s.pack };
+  const sources: Partial<Record<keyof Context, number>> = {};
+  function recordSources(p: Patch) {
+    for (const k of Object.keys(p) as (keyof Context)[])
+      sources[k] = s.revision;
+  }
+  recordSources(context);
+  let reportRevision: number | null = null;
+  function snapshot(event: Event | null) {
+    return {
+      revision: s.revision,
+      event,
+      phase: s.phase,
+      intent: s.intent,
+      context: { ...s.context },
+      sources: { ...sources },
+      reportRevision,
+      observations: [...s.observations],
+      suspended: [...s.suspended],
+      achieved: [...s.achieved],
+      delivered: [...s.completed],
+      suppression: { ...s.reasons },
+      queue: [...s.queue],
+      suggestion: current(s),
+    };
+  }
+  const steps = [snapshot(null)];
+  for (const event of events) {
+    s = dispatch(s, event);
+    if (event.type === 'observe') {
+      recordSources(event.patch ?? {});
+      if (s.observations.includes('booked')) reportRevision = s.revision;
+      if (!s.appointmentReported) reportRevision = null;
+    }
+    steps.push(snapshot(JSON.parse(JSON.stringify(event))));
+  }
+  return { schema: 'dora.trace.v1', engineVersion: VERSION, inputs, steps };
 }

@@ -7,6 +7,7 @@ exports.dispatch = dispatch;
 exports.replay = replay;
 exports.catalog = catalog;
 exports.exportRecord = exportRecord;
+exports.traceReplay = traceReplay;
 /** Concierge Intelligence — offline deterministic engine, no I/O. */
 exports.VERSION = '1.1.0';
 const BANK = {
@@ -488,15 +489,26 @@ function activate(s) {
                     : 'owner';
     }
     s.suppressed = [];
+    s.reasons = {};
     if ((s.appointmentReported || c.existingAppointment) &&
         q.includes('booking')) {
         s.suppressed = q;
+        for (const x of q)
+            s.reasons[x] = c.existingAppointment
+                ? 'verified-appointment'
+                : 'reported-appointment';
         q = ['booked'];
     }
     s.queue = q.filter((x) => {
-        if (s.completed.includes(x) ||
-            s.achieved.includes(x) ||
-            (x === 'concierge' && c.concierge === 'declined')) {
+        const reason = x === 'concierge' && c.concierge === 'declined'
+            ? 'declined'
+            : s.achieved.includes(x)
+                ? 'known'
+                : s.completed.includes(x)
+                    ? 'delivered'
+                    : null;
+        if (reason) {
+            s.reasons[x] = reason;
             s.suppressed.push(x);
             return false;
         }
@@ -520,6 +532,7 @@ function createSession(seed, context = {}, pack = {}) {
         observations: [],
         suspended: [],
         achieved: facts(c),
+        reasons: {},
         suppressed: [],
         queue: [],
         completed: [],
@@ -563,6 +576,7 @@ function current(s) {
 function close(s) {
     s.queue = [];
     s.suppressed = [];
+    s.reasons = {};
     s.suspended = [];
     s.phase = 'closed';
     return s;
@@ -574,6 +588,7 @@ function suspend(s) {
     s.suspended.push(s.intent);
     s.intent = 'unknown';
     s.suppressed = [];
+    s.reasons = {};
     s.queue = [];
     s.phase = 'awaiting';
 }
@@ -646,6 +661,7 @@ function dispatch(state, event) {
         queue: [...state.queue],
         observations: [...state.observations],
         suspended: [...state.suspended],
+        reasons: { ...state.reasons },
         suppressed: [...state.suppressed],
         achieved: [...state.achieved],
         completed: [...state.completed],
@@ -724,6 +740,7 @@ function exportRecord(s) {
             observations: [...s.observations],
             suspended: [...s.suspended],
             achieved: [...s.achieved],
+            reasons: { ...s.reasons },
             suppressed: [...s.suppressed],
             revision: s.revision,
         },
@@ -739,4 +756,49 @@ function exportRecord(s) {
         })),
         nextObjectives: [...s.queue],
     };
+}
+/** Opt-in evidence reconstruction. No audit trail is retained by live dispatch. */
+function traceReplay(seed, context, events, pack = {}) {
+    if (!Array.isArray(events))
+        throw new Error('Invalid events');
+    let s = createSession(seed, context, pack);
+    const inputs = { seed, context: { ...context }, pack: s.pack };
+    const sources = {};
+    function recordSources(p) {
+        for (const k of Object.keys(p))
+            sources[k] = s.revision;
+    }
+    recordSources(context);
+    let reportRevision = null;
+    function snapshot(event) {
+        return {
+            revision: s.revision,
+            event,
+            phase: s.phase,
+            intent: s.intent,
+            context: { ...s.context },
+            sources: { ...sources },
+            reportRevision,
+            observations: [...s.observations],
+            suspended: [...s.suspended],
+            achieved: [...s.achieved],
+            delivered: [...s.completed],
+            suppression: { ...s.reasons },
+            queue: [...s.queue],
+            suggestion: current(s),
+        };
+    }
+    const steps = [snapshot(null)];
+    for (const event of events) {
+        s = dispatch(s, event);
+        if (event.type === 'observe') {
+            recordSources(event.patch ?? {});
+            if (s.observations.includes('booked'))
+                reportRevision = s.revision;
+            if (!s.appointmentReported)
+                reportRevision = null;
+        }
+        steps.push(snapshot(JSON.parse(JSON.stringify(event))));
+    }
+    return { schema: 'dora.trace.v1', engineVersion: exports.VERSION, inputs, steps };
 }
