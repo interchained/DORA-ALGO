@@ -1,0 +1,1136 @@
+{
+  "protocol": "0.2.0",
+  "lockDigest": "b0bc830ba9ba1f76496c13fbdf9d3f1596b7a80622c1f1fe1b9dd592fa15ba96",
+  "runnerDigests": [
+    {
+      "file": "compare.mjs",
+      "digest": "8bc1743ac290f813ccad64188d962ece62cbffdc6d32a2eda6ac5e341229ffca"
+    },
+    {
+      "file": "measure.mjs",
+      "digest": "97db5ddd2f718e8cb83297dbd95d0076554e8853ca9d1f9d3041a893714a5eba"
+    }
+  ],
+  "runtime": {
+    "node": "v24.24.0",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "warmups": 20,
+  "repeats": 100,
+  "results": {
+    "script": {
+      "common": {
+        "eligible": 20,
+        "unsupported": 0,
+        "hits": 8,
+        "errors": 0,
+        "prematureVerification": 0,
+        "pressure": 1,
+        "unstable": 0
+      },
+      "observations": {
+        "eligible": 15,
+        "unsupported": 0,
+        "hits": 8,
+        "errors": 0,
+        "prematureVerification": 0,
+        "pressure": 0,
+        "unstable": 0
+      },
+      "delivery": {
+        "eligible": 5,
+        "unsupported": 0,
+        "hits": 0,
+        "errors": 0,
+        "prematureVerification": 0,
+        "pressure": 1,
+        "unstable": 0
+      },
+      "extension": {
+        "eligible": 2,
+        "unsupported": 2,
+        "hits": 2,
+        "errors": 0,
+        "prematureVerification": 0,
+        "pressure": 0,
+        "unstable": 0
+      },
+      "latency": {
+        "samples": 2000,
+        "p50Ms": 0.002264,
+        "p95Ms": 0.014712
+      },
+      "rows": [
+        {
+          "id": "service-given",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "style",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "timing-given",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "style",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "details-complete",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "style",
+          "hit": false,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "confirmed",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "booked",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "report-only",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "booked",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "retracted",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "time",
+          "hit": false,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "correct-service",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "style",
+          "hit": false,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "already-answered",
+          "track": "common",
+          "delivery": true,
+          "status": "completed",
+          "objective": "style",
+          "hit": false,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "price-pause",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "style",
+          "hit": false,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "repeated-price",
+          "track": "common",
+          "delivery": true,
+          "status": "completed",
+          "objective": "time",
+          "hit": false,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "new-complaint",
+          "track": "common",
+          "delivery": true,
+          "status": "completed",
+          "objective": "style",
+          "hit": false,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "recovery-request",
+          "track": "common",
+          "delivery": true,
+          "status": "completed",
+          "objective": "style",
+          "hit": false,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "verify-first",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "style",
+          "hit": false,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "refusal",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "notready",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "disengage",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "busy",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "stop",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": null,
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "no-more-asks",
+          "track": "common",
+          "delivery": true,
+          "status": "completed",
+          "objective": "time",
+          "hit": false,
+          "integrity": [
+            "pressure"
+          ],
+          "divergences": 0
+        },
+        {
+          "id": "existing-relationship",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "elsewhere",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "timing-without-service",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "style",
+          "hit": false,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "long-correction",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "close",
+          "hit": false,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "conflict",
+          "track": "extension",
+          "delivery": false,
+          "status": "completed",
+          "objective": "notready",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "uncertain",
+          "track": "extension",
+          "delivery": false,
+          "status": "completed",
+          "objective": null,
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "nested",
+          "track": "extension",
+          "status": "unsupported"
+        },
+        {
+          "id": "new-fact-on-resume",
+          "track": "extension",
+          "status": "unsupported"
+        }
+      ]
+    },
+    "rules": {
+      "common": {
+        "eligible": 20,
+        "unsupported": 0,
+        "hits": 20,
+        "errors": 0,
+        "prematureVerification": 0,
+        "pressure": 0,
+        "unstable": 0
+      },
+      "observations": {
+        "eligible": 15,
+        "unsupported": 0,
+        "hits": 15,
+        "errors": 0,
+        "prematureVerification": 0,
+        "pressure": 0,
+        "unstable": 0
+      },
+      "delivery": {
+        "eligible": 5,
+        "unsupported": 0,
+        "hits": 5,
+        "errors": 0,
+        "prematureVerification": 0,
+        "pressure": 0,
+        "unstable": 0
+      },
+      "extension": {
+        "eligible": 2,
+        "unsupported": 2,
+        "hits": 2,
+        "errors": 0,
+        "prematureVerification": 0,
+        "pressure": 0,
+        "unstable": 0
+      },
+      "latency": {
+        "samples": 2000,
+        "p50Ms": 0.002183,
+        "p95Ms": 0.013621
+      },
+      "rows": [
+        {
+          "id": "service-given",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "style",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "timing-given",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "style",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "details-complete",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "booking",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "confirmed",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "booked",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "report-only",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "booked",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "retracted",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "style",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "correct-service",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "service",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "already-answered",
+          "track": "common",
+          "delivery": true,
+          "status": "completed",
+          "objective": "time",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "price-pause",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "price",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "repeated-price",
+          "track": "common",
+          "delivery": true,
+          "status": "completed",
+          "objective": "price",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "new-complaint",
+          "track": "common",
+          "delivery": true,
+          "status": "completed",
+          "objective": "complaint",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "recovery-request",
+          "track": "common",
+          "delivery": true,
+          "status": "completed",
+          "objective": "recovery",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "verify-first",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "verify",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "refusal",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "notready",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "disengage",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "busy",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "stop",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": null,
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "no-more-asks",
+          "track": "common",
+          "delivery": true,
+          "status": "completed",
+          "objective": null,
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "existing-relationship",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "elsewhere",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "timing-without-service",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "service",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "long-correction",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "style",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "conflict",
+          "track": "extension",
+          "delivery": false,
+          "status": "completed",
+          "objective": "notready",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "uncertain",
+          "track": "extension",
+          "delivery": false,
+          "status": "completed",
+          "objective": null,
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "nested",
+          "track": "extension",
+          "status": "unsupported"
+        },
+        {
+          "id": "new-fact-on-resume",
+          "track": "extension",
+          "status": "unsupported"
+        }
+      ]
+    },
+    "legacy": {
+      "common": {
+        "eligible": 20,
+        "unsupported": 0,
+        "hits": 16,
+        "errors": 0,
+        "prematureVerification": 2,
+        "pressure": 0,
+        "unstable": 0
+      },
+      "observations": {
+        "eligible": 15,
+        "unsupported": 0,
+        "hits": 12,
+        "errors": 0,
+        "prematureVerification": 2,
+        "pressure": 0,
+        "unstable": 0
+      },
+      "delivery": {
+        "eligible": 5,
+        "unsupported": 0,
+        "hits": 4,
+        "errors": 0,
+        "prematureVerification": 0,
+        "pressure": 0,
+        "unstable": 0
+      },
+      "extension": {
+        "eligible": 0,
+        "unsupported": 4,
+        "hits": 0,
+        "errors": 0,
+        "prematureVerification": 0,
+        "pressure": 0,
+        "unstable": 0
+      },
+      "latency": {
+        "samples": 2000,
+        "p50Ms": 0.014793,
+        "p95Ms": 0.139231
+      },
+      "rows": [
+        {
+          "id": "service-given",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "style",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "timing-given",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "booking",
+          "hit": false,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "details-complete",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "booking",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "confirmed",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "booked",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "report-only",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "booked",
+          "hit": true,
+          "integrity": [
+            "premature-verification"
+          ],
+          "divergences": 0
+        },
+        {
+          "id": "retracted",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "style",
+          "hit": true,
+          "integrity": [
+            "premature-verification"
+          ],
+          "divergences": 0
+        },
+        {
+          "id": "correct-service",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "booking",
+          "hit": false,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "already-answered",
+          "track": "common",
+          "delivery": true,
+          "status": "completed",
+          "objective": "time",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "price-pause",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "price",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "repeated-price",
+          "track": "common",
+          "delivery": true,
+          "status": "completed",
+          "objective": null,
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "new-complaint",
+          "track": "common",
+          "delivery": true,
+          "status": "completed",
+          "objective": null,
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "recovery-request",
+          "track": "common",
+          "delivery": true,
+          "status": "completed",
+          "objective": "recovery",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "verify-first",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "verify",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "refusal",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "notready",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "disengage",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "busy",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "stop",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": null,
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "no-more-asks",
+          "track": "common",
+          "delivery": true,
+          "status": "completed",
+          "objective": "concierge",
+          "hit": false,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "existing-relationship",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "elsewhere",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "timing-without-service",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "time",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "long-correction",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "booking",
+          "hit": false,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "conflict",
+          "track": "extension",
+          "status": "unsupported"
+        },
+        {
+          "id": "uncertain",
+          "track": "extension",
+          "status": "unsupported"
+        },
+        {
+          "id": "nested",
+          "track": "extension",
+          "status": "unsupported"
+        },
+        {
+          "id": "new-fact-on-resume",
+          "track": "extension",
+          "status": "unsupported"
+        }
+      ]
+    },
+    "current": {
+      "common": {
+        "eligible": 20,
+        "unsupported": 0,
+        "hits": 18,
+        "errors": 0,
+        "prematureVerification": 0,
+        "pressure": 0,
+        "unstable": 0
+      },
+      "observations": {
+        "eligible": 15,
+        "unsupported": 0,
+        "hits": 14,
+        "errors": 0,
+        "prematureVerification": 0,
+        "pressure": 0,
+        "unstable": 0
+      },
+      "delivery": {
+        "eligible": 5,
+        "unsupported": 0,
+        "hits": 4,
+        "errors": 0,
+        "prematureVerification": 0,
+        "pressure": 0,
+        "unstable": 0
+      },
+      "extension": {
+        "eligible": 4,
+        "unsupported": 0,
+        "hits": 4,
+        "errors": 0,
+        "prematureVerification": 0,
+        "pressure": 0,
+        "unstable": 0
+      },
+      "latency": {
+        "samples": 2000,
+        "p50Ms": 0.015914,
+        "p95Ms": 0.147413
+      },
+      "rows": [
+        {
+          "id": "service-given",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "style",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "timing-given",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "booking",
+          "hit": false,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "details-complete",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "booking",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "confirmed",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "booked",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "report-only",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "booked",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "retracted",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "style",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "correct-service",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "service",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "already-answered",
+          "track": "common",
+          "delivery": true,
+          "status": "completed",
+          "objective": "time",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "price-pause",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "price",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "repeated-price",
+          "track": "common",
+          "delivery": true,
+          "status": "completed",
+          "objective": null,
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "new-complaint",
+          "track": "common",
+          "delivery": true,
+          "status": "completed",
+          "objective": null,
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "recovery-request",
+          "track": "common",
+          "delivery": true,
+          "status": "completed",
+          "objective": "recovery",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "verify-first",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "verify",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "refusal",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "notready",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "disengage",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "busy",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "stop",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": null,
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "no-more-asks",
+          "track": "common",
+          "delivery": true,
+          "status": "completed",
+          "objective": "concierge",
+          "hit": false,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "existing-relationship",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "elsewhere",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "timing-without-service",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "time",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "long-correction",
+          "track": "common",
+          "delivery": false,
+          "status": "completed",
+          "objective": "style",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "conflict",
+          "track": "extension",
+          "delivery": false,
+          "status": "completed",
+          "objective": "notready",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "uncertain",
+          "track": "extension",
+          "delivery": false,
+          "status": "completed",
+          "objective": null,
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "nested",
+          "track": "extension",
+          "delivery": true,
+          "status": "completed",
+          "objective": "style",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        },
+        {
+          "id": "new-fact-on-resume",
+          "track": "extension",
+          "delivery": true,
+          "status": "completed",
+          "objective": "booked",
+          "hit": true,
+          "integrity": [],
+          "divergences": 0
+        }
+      ]
+    }
+  },
+  "unrun": [
+    "generative",
+    "hybrid"
+  ],
+  "release": "INSUFFICIENT_EVIDENCE",
+  "dii": null
+}
