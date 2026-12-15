@@ -10,6 +10,10 @@ This is a pure, synchronous conversational reasoning library. No UI, network, da
 
 See the [engineering roadmap](ROADMAP.md) for acceptance criteria and open work.
 
+## Evaluation
+
+In a Git checkout, run `npm run test:eval` and `npm run eval` after the build and engine tests. The [evaluation protocol](eval/SPEC.md) and [reference result](eval/reports/1.1.0-da9cca1.json) separate engineering checks from release approval. The public scenarios contain synthetic conversations.
+
 ## Integration
 
 Import from `dist/engine.mjs` (ES modules) or use `require('./dist/engine.cjs')` (CommonJS). The TypeScript contract is `dist/engine.d.ts`. The host may also install the supplied npm tarball locally. Runtime dependencies: none. A modern ES2022 runtime is required.
@@ -43,7 +47,7 @@ console.log(exportRecord(state)); // data only, no writes
 
 - `createSession(seed, context?, pack?)`: initialize immutable-by-convention serializable state. Use a stable opaque unique session ID, not a guest's personal information.
 - `current(state)`: return the active script, its reasoning objective, reason, variant/cycle, and revision token; null when awaiting a response or closed.
-- `dispatch(state, event)`: returns a new state without mutating the input. `observe` supplies a typed guest signal and optional factual context patch; new signals rebuild the objective queue. `continue` resumes remaining objectives while reevaluating known context. `replace` rotates wording for the active objective only. `used` records delivery and waits for another observation; it does not imply guest agreement or a booking. `end` closes the session. Use the token from the latest `current` result with `replace`/`used`. Tokens are revision guards within a session, not authentication credentials.
+- `dispatch(state, event)`: returns a new state without mutating the input. `observe` supplies a typed guest signal and optional factual context patch; new signals rebuild the objective queue. `continue` reevaluates the foreground. Use `suspend` to save unfinished work, `resume` to replan the latest saved intent once the foreground queue is empty, or `discard` to drop the saved intent. `replace` rotates wording for the active objective only. `used` records delivery and waits for another observation; it does not imply guest agreement or a booking. `end` closes the session. Use the token from the latest `current` result with `replace`/`used`. Tokens are revision guards within a session, not authentication credentials.
 - `replay(seed, context, events, pack?)`: reconstruct state deterministically from an event stream. The host must persist the original seed/context/events/pack and engine version for exact replay.
 - `traceReplay(seed, context, events, pack?)` reconstructs the evidence behind each decision. See the [audit example](DORA-SPEC.md#reconstructing-a-decision).
 - `catalog(pack?)`: lists all objectives and variant counts.

@@ -6,21 +6,26 @@ Intelligent Determinism is the design philosophy. DORA is the reasoning architec
 
 The baseline is [v1.0.0 at 80d9be8](https://github.com/interchained/DORA-ALGO/commit/80d9be8). The v1.0.1 changes are an intermediate checkpoint. The v1.1.0 branch remains under review. Never overwrite an earlier benchmark or treat a passing regression suite as operational sign-off.
 
-| Evidence needed | Implementation on the branch | Remaining verification |
+**Status** [DORA-EVAL 0.1](eval/SPEC.md) passed its public development checks on the current build. [Evidence](eval/reports/1.1.0-da9cca1.json) covers 20 conversations and 376 replay comparisons. Phase I remains open for independent, held-out and operational assessment. The earlier 1.0 suite is historical regression evidence. This evaluation makes no claim of improvement over 1.0.
+
+### Engineering backlog review
+
+| Section | Evidence on this branch | Next action |
 | --- | --- | --- |
-| Legal transitions and deterministic replay | [Contract](DORA-SPEC.md), 49 state/event cases, 361 ordered signal pairs, replay of 384 event prefixes per format | Replay frozen scenarios in fresh processes. Expand coverage when a new state or signal is added. |
-| Inspectable decisions and provenance | Field source revisions, suppression reasons, replay trace and distinct appointment report flag | Independently check corrections, conflicting inputs, interruptions and refusal. Verify the host omits unknown appointment flags. |
-| Presentation isolation | Per-session identity and wording packs, rotation through 173 built-in alternatives | Test changes of brand and seed. Review each deployment's factual claims and permissions. |
-| Regression and performance | Locked compiler, clean ESM/CJS builds, Node 22 and 24 CI, synthetic latency measurements | Evaluate identical artifacts with versioned scenarios, preserve failures and document sample sizes. |
+| 01 · Constitution | [Contract](DORA-SPEC.md) defines host authority, synchronous execution, version boundaries and excluded effects. Zero runtime dependencies. | Oracle will keep release compatibility checks tied to the public API and versioned event fixtures. |
+| 02 · State machine | [49 transition cases and 361 ordered pairs](test/transitions.test.mjs), nested interruption, suspension, discard, corrections, unknown and explicit resumption. Delivery, report and verification are distinct. | Oracle will expand long-session cases involving conflicting reports, resumed goals and repeated disengagement. |
+| 03 · Rotation | Every built-in objective wraps after a cycle with distinct variants in its sampled context. | Oracle will measure repetition across objectives and contexts. |
+| 04 · White label | Identity and wording overrides, brand and seed checks. The planner still contains salon objectives. | Validate deployment-specific wording and extract domain policies before testing a second industry. |
+| 05 · Conversation | [Price interruption](eval/contracts.mjs), refusal, recovery, ambiguous intent and service corrections have explicit test expectations. | Evaluate prioritization, phrase eligibility and escalation on independent multi-turn cases. |
+| 06 · Evidence | [Audit reconstruction](DORA-SPEC.md#reconstructing-a-decision), field revisions, suppression reasons and independent replay of every fixture prefix. | Oracle will compare traces across future revisions with the corpus and evaluator held fixed. |
+| 07 · API | Malformed event, unsupported state version, stale action and cross-session token tests. | Verify that hosts start new sessions with unique seeds, omit unknown verification flags and protect sensitive traces. |
+| 08 · Evaluation | 83 engine tests, five evaluator tests and [frozen development contracts](eval/contract-lock.json). | Keep held-out cases private. Define blind grading and review critical claim support before scoring usefulness. |
+| 09 · Performance | Three synthetic history sizes, 1,000 warmups and 5,000 timed samples per operation. | Benchmark representative pack sizes and session lengths on the deployment hardware. |
+| 10 · Release | [Clean-build CI](.github/workflows/ci.yml) on Node 22 and 24, compiled ESM/CJS parity and locked TypeScript. | Review migration behavior and release evidence before merging, tagging or rollout. |
+| 11 · Integration | Host boundaries are specified. This branch makes no live CRM changes. | Muse verifies observation mapping and suppression of duplicate bookings. The Architect evaluates suggestions and outcomes at Mint. |
+| 12 · Research | Evaluation protocol and artifact digests establish a reproducible reference. | Agree on human review, study design and metric weights before computing DII or comparing other architectures. |
 
-**Exit criterion** Each decision must be reproducible and attributable to inputs. Require independent evaluation, coverage of critical claims and human review of deployment facts. The current tests cover selected paths. They cannot establish correctness for every conversation.
-
-### Next engineering actions
-
-1. Freeze the evaluation contracts, operator actions, expected outcomes, negative cases and configuration separately from engine code. Use the current 1.1 artifacts for the first DORA-EVAL run. Earlier v1.0 tests remain historical regression evidence.
-2. Evaluate both module formats of the current build. Save the result as a reference for future revisions. Capture the artifact, corpus, evaluator and configuration digests. Distinguish unsupported operations from behavioral failures. Record replay of intermediate decisions, rotation, factual constraints, module parity and latency.
-3. Keep private held-out conversations out of this repository. Record human assessments separately. Leave the proposed intelligence index unscored until weights, review methods and minimum evidence are agreed.
-4. Review the findings before changing the reasoning core again. Add regressions without quietly replacing earlier expectations. A candidate verdict never triggers an external action.
+**Exit criterion** Each decision must be reproducible and attributable to inputs. Start with independent review of the guest-report, host-verification and correction flows. Record operator acceptance separately from delivery, completed visits and revenue. No automatic deployment follows from evaluation.
 
 ## Later phases
 
