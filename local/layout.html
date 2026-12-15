@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src CONNECT; base-uri 'none'; form-action 'none'; img-src data:">
+<title>DORA · Interchained</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Crect width=%2740%27 height=%2740%27 rx=%279%27 fill=%27%230a1514%27/%3E%3Ccircle cx=%2720%27 cy=%2720%27 r=%2710%27 fill=%27none%27 stroke=%27%23edca82%27 stroke-width=%272%27/%3E%3Ccircle cx=%2720%27 cy=%2720%27 r=%274%27 fill=%27%23edca82%27/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#162f28;--sub:#596c62;--dark:#132a23;--cream:#f8f7f1;--gold:#f1d086;--line:#dddfd6;--shade:#e8eee8;--white:white}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--cream);color:var(--ink)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:transparent;cursor:pointer;font-size:14px;font-weight:550;line-height:1.4;padding:10px 13px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px}
+button:hover{background:#193c3010}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #b78635;outline-offset:2px}
+[hidden]{display:none!important}h1,h2,h3,p{margin:0}svg{width:19px;height:19px;flex:none;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.flex{display:flex;gap:10px;align-items:center}.grow{flex:1;min-width:0}.dim,small{color:var(--sub);font-size:13px}
+.caption{font-size:10.5px;letter-spacing:1.7px;font-weight:700;text-transform:uppercase}
+#app{display:grid;grid-template-columns:264px minmax(0,1fr);height:100vh;height:100dvh}
+aside{background:var(--dark);color:#eff4ef;display:flex;flex-direction:column;gap:9px;padding:28px 16px 18px;overflow:auto}
+.brand{padding:0 9px 25px;gap:12px;font-weight:650;letter-spacing:5px;font-size:21px}
+.brand svg{height:32px;width:44px;color:var(--gold)}aside .caption{color:#9bb0a4;padding:18px 10px 3px}
+aside button{justify-content:start;text-align:left;padding:11px 12px;gap:12px}
+aside button:hover,.current{background:#ffffff12}aside .active{background:#30483f}
+#new{background:var(--gold);color:var(--dark);font-weight:650;padding:13px 14px}#new:hover{background:#ffde91}
+#threads{overflow:auto;min-height:40px;flex:1}
+#threads button{display:flex;width:100%;font-size:13.6px;gap:9px}
+.trim{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;min-width:0;display:block}
+#threads svg{width:16px;height:16px;color:#b6cabe}
+.account{margin:10px 0 0;padding:18px 6px 2px;border-top:1px solid #ffffff24;font-size:14px}
+.initials{border-radius:50%;display:grid;place-items:center;background:#334f41;color:#f4d897;width:38px;height:38px;font-size:13px;font-weight:700}
+.account small{display:block;color:#afc6b8;font-size:12px}.two{color:#dfc07b;letter-spacing:1px;font-size:12px;font-weight:650}
+main{min-width:0;min-height:0;display:flex;flex-direction:column}
+header{border-bottom:1px solid var(--line);padding:14px clamp(16px,3vw,45px);min-height:74px}
+header b{font-size:15px;font-weight:650}#mode{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:7px}#mode:before{content:"";height:7px;width:7px;border-radius:50%;background:#398963}
+.outline{background:white;border:1px solid #d5dcd2}
+.dark{background:var(--dark);color:white}.dark:hover{background:#265043}
+.mobile,#shade{display:none}
+#scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+.center{width:min(790px,91%);margin:auto}
+#hello{text-align:center;margin:clamp(22px,7vh,85px) auto 35px}
+#hello h1{font:normal clamp(32px,4.2vw,51px)/1.17 Georgia,'Times New Roman',serif;letter-spacing:-1.5px}
+#hello p{margin-top:11px;font-size:14px}
+.medallion{width:98px;height:71px;margin:0 auto 12px;display:block;color:#916723}
+#messages{padding:4px 0 18px;display:flex;flex-direction:column;gap:22px;margin-top:22px}
+.message{display:flex;gap:13px;align-items:flex-start}
+.avatar{display:inline-flex;align-items:center;justify-content:center;width:37px;height:37px;border-radius:100%;background:var(--dark);color:var(--gold);flex:none}
+.avatar svg{width:25px;height:21px}
+.copy{line-height:1.62;font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.message .copy{margin-top:5px;max-width:640px}
+.speaker{font-size:13px;font-weight:660;letter-spacing:.3px;display:flex;align-items:center;gap:10px;margin-top:4px}
+.speaker span{font-size:11px;color:var(--sub);font-weight:450}
+.guest{align-self:flex-end;background:#e4ebe4;padding:12px 18px;border-radius:18px 18px 5px 18px;max-width:81%;overflow-wrap:anywhere}
+.guest small{display:block;margin-top:4px;font-size:11px}
+.pause{color:#5e6559;padding:9px 14px;border-left:2px solid #c5a96a;font-size:14px;margin-left:9px}
+.foot{padding:6px 0 16px}
+#actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 11px}
+#actions button,#actions small{font-size:12.5px;padding:6px 10px}#actions small{margin-left:auto}
+#composer{border:1px solid #d5dacf;box-shadow:0 4px 16px #1d332613;background:#fff;border-radius:19px;padding:13px 15px}
+textarea{resize:none;width:100%;padding:2px 4px;display:block;line-height:1.55;border:0;outline:0;background:transparent;font-size:16px;color:var(--ink);min-height:48px;max-height:110px}
+textarea:focus-visible{outline:0}#composer:focus-within{border-color:#809d87;box-shadow:0 3px 22px #2d523716}
+#signal{border:1px solid var(--line);background:var(--cream);font-weight:600;max-width:185px;cursor:pointer;border-radius:9px;padding:8px;font-size:13px}
+#send{border-radius:50%;height:40px;width:40px;padding:0}
+#facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;border-top:1px solid var(--line);padding:12px 0;margin:5px 0}
+#facts small{grid-column:1/-1;font-size:12px}
+label{font-size:12px;display:block;font-weight:600}input{width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--line);margin-top:5px;font-size:14px;min-width:0}
+#guide{font-size:12.5px;padding:4px 4px 11px;color:var(--sub)}
+#guide b{font-weight:620}
+#caption{margin-top:11px;text-align:center;font-size:12px;color:var(--sub)}
+#closed{text-align:center;padding:16px;background:var(--shade);border-radius:14px}
+#closed p{margin-bottom:12px}
+dialog{width:min(560px,94%);max-height:88dvh;border:1px solid var(--line);border-radius:21px;color:var(--ink);background:var(--cream);box-shadow:0 18px 80px #041d2030;padding:24px}
+dialog::backdrop{background:#0a241d66;backdrop-filter:blur(3px)}
+dialog h2{font:normal 28px Georgia,serif}dialog h3{margin:18px 0 6px;font-size:15px}
+dialog p{font-size:14px;line-height:1.55;margin:8px 0 14px;overflow-wrap:anywhere}
+dialog button{font-size:13px}
+.dialogButtons{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+details{border-top:1px solid var(--line);padding:13px 0;font-size:14px}
+summary{cursor:pointer;font-weight:600}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+#notice{position:fixed;top:79px;left:50%;transform:translateX(-50%);width:max-content;max-width:92vw;z-index:4;color:white;background:#244236;border-radius:12px;padding:10px 16px;box-shadow:0 5px 20px #101f1820}
+#dialogNotice{color:#8d4626;font-weight:600}
+@media(max-width:850px){
+#app{display:flex}main{flex:1}.mobile{display:inline-flex}#menu{padding:6px}
+aside{position:fixed;top:0;bottom:0;left:0;width:min(300px,87vw);z-index:3;display:none}
+body.menu aside{display:flex}body.menu #shade{display:block;position:fixed;inset:0;z-index:2;background:#101f1873}
+header{gap:6px!important;padding:11px 13px;min-height:62px}
+header .title{display:none}header button{padding:9px}header b{font-size:14px}
+#hello{margin:24px auto 26px}.medallion{width:80px;height:54px}
+#actions small{display:none}.copy{font-size:15px}#composer{padding:10px}.foot{padding-bottom:9px}
+#signal{max-width:146px}.center{width:93%}#guide{font-size:11.7px}
+#facts{grid-template-columns:1fr 1fr;max-height:145px;overflow:auto}#facts label:first-child{grid-column:1/-1}
+#factButton{font-size:12px;padding:7px}#caption{font-size:11px}#hello h1{font-size:32px}
+}
+@media(max-height:655px){#hello{display:none}#caption{margin-top:4px}#messages{margin-top:8px}#guide{padding-bottom:4px}textarea{min-height:32px}}
+
+:root{--ink:#f5f1e9;--sub:#acb7b2;--line:#ffffff1b;--cream:#101919;--dark:#0c1313;--gold:#ebc782;--shade:#182724;color-scheme:dark}
+body{background:#101818}
+aside{background:linear-gradient(150deg,#101919,#0a1010);border-right:1px solid #ffffff14}
+main{background:radial-gradient(ellipse 70% 68% at 50% 23%,#24373250,transparent),#111919}
+.brand{color:#f3d397;letter-spacing:6px}
+header{background:#10181785}header b{letter-spacing:.15px}
+.outline,.dark,#signal,input{background:#ffffff06;border:1px solid #ffffff20}
+button:hover,.dark:hover,.outline:hover{background:#ffffff0c}
+#new,#send,#again{background:linear-gradient(112deg,#fae2a8,#dab577);color:#261e10}
+#new:hover,#send:hover,#again:hover{background:#ffe7b6}
+#send:disabled{opacity:.65}
+#mode{font-size:12px;color:#b8cac2}#mode:before{background:#9adcb6;box-shadow:0 0 9px #77eab185}
+.avatar{background:#273732;border:1px solid #e7c58555}
+#threads button.active{background:#ffffff0f;box-shadow:inset 2px 0 #e3c37f}
+#signal{background-color:#26332f;color:#efe2c9}
+.guest{background:#253c36;border:1px solid #ffffff0a}
+.guest small{color:#c1cfc9}
+#composer{background:linear-gradient(130deg,#22312e,#1a2624);border:1px solid #ffffff25;box-shadow:0 12px 40px #0002}
+#composer:focus-within{border-color:#e9c27a9c;box-shadow:0 4px 35px #cfb47209}
+textarea::placeholder,input::placeholder{color:#9faeaa}
+#hello{margin:clamp(12px,4vh,55px) auto 30px;position:relative}
+#hello h1{color:#f4ecda;font-size:clamp(34px,4.2vw,57px);font-weight:400;line-height:1.15;letter-spacing:-1.9px}
+#hello h1 em{font-weight:400;color:#efd095}
+#hello p{color:#b5c2bd;font-size:14px}
+#messages{padding-top:6px;gap:20px}
+.speaker{color:var(--gold);letter-spacing:1.6px;font-size:12.5px}
+.speaker span{letter-spacing:.15px;font-size:12px}
+#hello:not([hidden])+#messages{border-top:1px solid var(--line);padding-top:25px}
+#hello:not([hidden])+#messages .message{margin:auto}
+#messages .copy{font-size:16.5px;color:#f2f2ed}
+#actions button{border-radius:18px;padding:7px 13px}
+#actions button svg{height:14px;width:14px}
+#tally,.divider{color:#a5b6ae;font-size:12px}
+.divider{align-self:center;font-size:11px;letter-spacing:1px;text-transform:uppercase}
+.pause{color:#d7d2bf}
+#dialogNotice{color:var(--gold)}#details pre{color:#cddfd6}
+#caption{color:#9caaa6}
+#sigil{width:100%;height:clamp(110px,23vh,246px);margin:0 auto 13px;display:block;overflow:visible;stroke-width:1}
+.spin{transform-origin:420px 124px;animation:orbit 130s linear infinite}
+@keyframes orbit{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+@media(max-width:850px){#sigil{height:clamp(93px,19vh,175px)}#hello{margin:20px auto}#hello h1{letter-spacing:-1px}#hello p{font-size:13px}#actions{gap:4px}#actions button{font-size:12px;padding:6px 10px}#messages .copy{font-size:15.5px}}
+@media(max-height:760px){#hello{margin:10px auto 14px}#hello h1{font-size:36px}#sigil{height:110px;margin:0 auto 6px}#hello:not([hidden])+#messages{padding-top:15px;margin-top:14px}}
+@media(max-height:655px){#hello{display:none}}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<symbol id="eye" viewBox="0 0 48 32"><path d="M2 16Q24 -10 46 16Q24 42 2 16Z"/><circle cx="24" cy="16" r="10"/><circle cx="24" cy="16" r="3.2" fill="currentColor"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+<symbol id="chat" viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 3v-3a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M8 5H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3M8 3h8v4H8zM7 12h10m-10 5h6"/></symbol>
+<symbol id="open" viewBox="0 0 24 24"><path d="M3 19V6a2 2 0 0 1 2-2h4l3 3h7a2 2 0 0 1 2 2v1M3 20l3-9h16l-3 9H3Z"/></symbol>
+<symbol id="saveIcon" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="rotate" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-2 8M20 4v6h-6"/></symbol>
+</defs></svg>
+<div id="app">
+<div id="shade"></div>
+<aside>
+<div class="brand flex"><svg><use href="#eye"/></svg>DORA</div>
+<button id="new"><svg><use href="#plus"/></svg>New chat</button>
+<button id="openSession"><svg><use href="#open"/></svg>Open session file</button>
+<div class="caption">Conversations</div>
+<div id="threads"></div>
+<button id="review"><svg><use href="#book"/></svg>Evaluation</button>
+<button id="data"><svg><use href="#saveIcon"/></svg>Export session</button>
+<div class="account flex"><div class="initials">IC</div><div class="grow"><b>Interchained</b><small>Architect</small></div><span class="two">2 &gt; 1</span></div>
+</aside>
+<main>
+<header class="flex">
+<button id="menu" class="mobile" aria-label="Open conversations"><svg viewBox="0 0 24 24"><path d="M2 6h20M2 12h20M2 18h20"/></svg></button>
+<div class="grow"><b>Mint on the Avenue</b><div id="mode">Starting local session</div></div>
+<button id="inspect" title="Inspect decisions" aria-label="Inspect decisions"><svg><use href="#eye"/></svg><span class="title">Inspect</span></button>
+<button id="evaluate" class="outline" aria-label="Evaluate"><svg><use href="#book"/></svg><span class="title">Evaluate</span></button>
+<button id="end" class="outline">End chat</button>
+</header>
+<div id="scroll">
+<div class="center">
+<div id="hello">
+<svg id="sigil" viewBox="0 0 840 248" aria-hidden="true">
+<defs>
+ <radialGradient id="glow"><stop stop-color="#efc172" stop-opacity=".29"/><stop offset=".45" stop-color="#a18e57" stop-opacity=".09"/><stop offset="1" stop-color="#697970" stop-opacity="0"/></radialGradient>
+ <linearGradient id="ray"><stop stop-color="#d6b577" stop-opacity="0"/><stop offset=".27" stop-color="#d6b577"/><stop offset=".5" stop-color="#ffdf94"/><stop offset=".73" stop-color="#d6b577"/><stop offset="1" stop-color="#d6b577" stop-opacity="0"/></linearGradient>
+ <linearGradient id="iris" x2="0" y2="1"><stop stop-color="#fff4c8"/><stop offset=".6" stop-color="#d1aa63"/><stop offset="1" stop-color="#8b6740"/></linearGradient>
+</defs>
+<ellipse cx="420" cy="124" rx="316" ry="173" fill="url(#glow)" stroke="none"/>
+<g id="waves" stroke="url(#ray)" fill="none"></g>
+<g fill="none" stroke="#d6b77b">
+<circle cx="420" cy="124" r="73" stroke-opacity=".65"/>
+<circle cx="420" cy="124" r="80" stroke-opacity=".35"/>
+<circle cx="420" cy="124" r="103" stroke-opacity=".37"/>
+<circle cx="420" cy="124" r="117" stroke-opacity=".44" stroke-dasharray=".6 7"/>
+<g id="rays" class="spin"></g>
+<path d="M420 4V66 M420 182V244 M292 124H333 M507 124H548" stroke-opacity=".8"/>
+<path d="M420 14l3 7-3 7-3-7ZM420 220l3 7-3 7-3-7Z" fill="#f1cf8b"/>
+<path d="M320 124 Q420 24 520 124 Q420 224 320 124Z" fill="#131d1be8" stroke="url(#iris)" stroke-width="2"/>
+<path d="M335 124 Q420 44 505 124 Q420 204 335 124Z" stroke-opacity=".58"/>
+<circle cx="420" cy="124" r="41" fill="#171e1c" stroke="url(#iris)" stroke-width="2"/>
+<g id="lens"></g>
+<circle cx="420" cy="124" r="22" stroke="url(#iris)" stroke-width="1.4"/>
+<circle cx="420" cy="124" r="10.5" fill="url(#iris)" stroke="none"/>
+<circle cx="370" cy="34" r="2.4" fill="#ecdb9e"/><circle cx="509" cy="175" r="3" fill="#ecdb9e"/>
+<path d="M245 124l8-8 8 8-8 8zM579 124l8-8 8 8-8 8z" fill="#15211f"/>
+</g></svg>
+<h1>Welcome, <em>Architect.</em></h1><p class="dim">Take the guest’s side of a practice conversation.</p>
+</div>
+<div id="messages" role="log" aria-live="polite"></div>
+</div></div>
+<div class="center foot">
+<div id="actions">
+<button id="replace" class="outline"><svg><use href="#rotate"/></svg>Replace</button>
+<button id="used" class="outline">Mark used</button>
+<button id="resume" class="outline">Resume</button>
+<button id="suspend" class="outline">Suspend</button>
+<button id="discard" class="outline">Discard</button>
+<small id="tally"></small>
+</div>
+<div id="composer">
+<textarea id="text" placeholder="Type the guest’s words…" maxlength="1000" rows="2" aria-label="Guest reply"></textarea>
+<div id="facts" hidden>
+<label>Service<input id="service" maxlength="120" placeholder="Haircut"></label>
+<label>Stylist preference<input id="stylist" maxlength="120" placeholder="Unspecified"></label>
+<label>Guest availability<input id="availability" maxlength="120" placeholder="Friday"></label>
+<small>Blank keeps a fact. A single dash clears it. No calendar is connected.</small>
+</div>
+<div id="guide">Choose an observation below. Guest text stays a note.</div>
+<div class="flex"><select id="signal" aria-label="Observation"></select>
+<button id="factButton">+ Facts</button>
+<div class="grow"></div><button class="dark" id="send" aria-label="Send" title="Send"><svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
+</div>
+</div>
+<div id="closed" hidden><p>This conversation has ended.</p><button id="again" class="dark">Start another chat</button></div>
+<div id="caption"></div>
+</div>
+</main></div>
+<div id="notice" role="status" hidden></div>
+<dialog id="dialog"><div class="flex"><h2 class="grow" id="dialogTitle"></h2><button aria-label="Close panel" id="dismiss">Close</button></div>
+<p id="dialogNotice" role="status"></p><div id="details"></div></dialog>
+<input id="file" type="file" accept=".json,application/json" hidden>
+<script>/*APP*/</script>
+</body></html>

@@ -4,6 +4,16 @@ Version 1.1.0 | Interchained | compiled ES2022 ESM and CommonJS
 
 Public edition. © INTERCHAINED LLC — GPLv3 (see LICENSE).
 
+## Run DORA Talk on your computer
+
+Download the [repository ZIP](https://github.com/interchained/DORA-ALGO/archive/refs/heads/main.zip) and extract it. With Node.js 22 or 24 installed, double-click **Start DORA.cmd** on Windows or run `node local/dora.mjs start` and open [DORA Talk](http://127.0.0.1:43117/). Finish with **Stop DORA.cmd** or `node local/dora.mjs stop`. No npm install is required.
+
+[Local server, terminal and API guide](local/README.md) · [Standalone evaluation lab](DORA-Eval-Lab.html)
+
+DORA Talk is an optional host. It saves unencrypted simulation records under your home folder. Use fictional data. Ordinary guest text is a note. Select an observation and provide only the facts you heard. Try **Ready** with Service set to **Cut**.
+
+## Engine
+
 Read [DORA-SPEC.md](DORA-SPEC.md) for transition rules, appointment evidence, migration and performance measurements. Configure and review the wording pack before use. The generic defaults assume a salon owner speaking on a direct line.
 
 This is a pure, synchronous conversational reasoning library. No UI, network, database, CRM adapter, speech recognition, LLM, outreach policy, contact permissions or API keys. The host application owns those concerns and all external effects. The host can override the built-in wording per session.

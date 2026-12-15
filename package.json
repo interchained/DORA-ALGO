@@ -23,7 +23,7 @@
     "test:phase2": "node --test eval/phase2/*.test.mjs",
     "lab": "node eval/lab/build.mjs",
     "teacher": "node eval/lab/teacher.mjs",
-    "test:lab": "node --test eval/lab/lab.test.mjs"
+    "test:lab": "node --test eval/lab/lab.test.mjs local/*.test.mjs"
   },
   "files": [
     "dist",
