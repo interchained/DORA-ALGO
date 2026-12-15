@@ -240,9 +240,18 @@ export function summary(id, f) {
   };
 }
 export function createHost(store = memoryStore()) {
-  function persist(id, s) {
+  const withStore = (s, id, revision = s.state.revision) => ({
+    ...view(s, id),
+    storage: store.kind || 'memory',
+    engineRevision: s.state.revision,
+    revision,
+    head: store.sequence?.(id) ?? null,
+  });
+  function persist(id, s, revision = s.state.revision, transition = null) {
     const f = save(s);
     f.updated = new Date().toISOString();
+    f.hostRevision = revision;
+    f.transition = transition;
     store.write(id, f);
   }
   function receive(q) {
@@ -252,19 +261,69 @@ export function createHost(store = memoryStore()) {
       const id = uuid(),
         s = q.op === 'new' ? start() : restore(q.file);
       persist(id, s);
-      return view(s, id);
+      return withStore(s, id);
     }
     check(idOK(q.id), 'Invalid session ID.');
+    if (q.op === 'checkpoints') {
+      check(store.checkpoints, 'NEDB is not enabled.');
+      return store.checkpoints(q.id);
+    }
+    if (q.op === 'atTime') {
+      check(store.atTime, 'NEDB is not enabled.');
+      const hit = store.atTime(q.id, q.when);
+      if (!hit) return null;
+      restore(hit.file);
+      return hit;
+    }
+    if (q.op === 'asOf') {
+      check(store.at, 'NEDB is not enabled.');
+      const record = store.at(q.id, q.sequence);
+      restore(record);
+      return record;
+    }
     const saved = store.read(q.id);
     check(saved, 'Session unavailable.');
     const s = restore(saved);
-    if (q.op === 'read') return view(s, q.id);
+    let rev = saved.hostRevision ?? s.state.revision;
     check(
-      q.revision === s.state.revision,
+      Number.isSafeInteger(rev) && rev >= s.state.revision,
+      'Invalid host revision.',
+    );
+    if (q.op === 'read') return withStore(s, q.id, rev);
+    check(
+      q.revision === rev,
       'A newer turn exists. Reload the session before continuing.',
     );
-    if (q.op === 'act') apply(s, clean(q.input));
-    else if (q.op === 'save') return save(s);
+    if (q.op === 'fork' || q.op === 'rollback') {
+      check(store.at && store.sequence, 'NEDB is not enabled.');
+      const tip = store.sequence(q.id);
+      check(
+        tip && tip === q.head,
+        'History has changed. Reopen this thread first.',
+      );
+      const earlier = restore(store.at(q.id, q.sequence));
+      const move = {
+        kind: q.op,
+        source: q.id,
+        sequence: q.sequence,
+        previous: tip,
+      };
+      if (q.op === 'fork') {
+        const id = uuid();
+        earlier.key = uuid();
+        earlier.packets = [];
+        earlier.reviews = [];
+        persist(id, earlier, earlier.state.revision, move);
+        return withStore(earlier, id);
+      }
+      check(q.sequence !== tip, 'Choose an earlier checkpoint.');
+      persist(q.id, earlier, rev + 1, move);
+      return withStore(earlier, q.id, rev + 1);
+    }
+    if (q.op === 'act') {
+      apply(s, clean(q.input));
+      rev++;
+    } else if (q.op === 'save') return save(s);
     else if (q.op === 'grade') grade(s, q.file);
     else if (q.op === 'teacher') {
       check(s.history.length, 'Add a guest turn before asking for review.');
@@ -277,7 +336,7 @@ export function createHost(store = memoryStore()) {
       const packet = teacher(s, p.packetId);
       packet.items[0].id = p.itemId;
       if (!prior) s.packets.push(p);
-      if (!prior) persist(q.id, s);
+      if (!prior) persist(q.id, s, rev, { kind: 'teacher' });
       return packet;
     } else if (q.op === 'plan') {
       check(
@@ -294,8 +353,8 @@ export function createHost(store = memoryStore()) {
         acceptable: [],
       };
     } else throw Error('Unknown operation.');
-    persist(q.id, s);
-    return view(s, q.id);
+    persist(q.id, s, rev, q.op === 'grade' ? { kind: 'grade' } : null);
+    return withStore(s, q.id, rev);
   }
   return receive;
 }

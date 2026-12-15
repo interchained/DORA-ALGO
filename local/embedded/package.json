@@ -1,0 +1,9 @@
+{
+  "name": "dora-talk-embedded",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "dependencies": {
+    "nedb-engine": "30.10.901030"
+  }
+}
