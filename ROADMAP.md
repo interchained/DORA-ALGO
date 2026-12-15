@@ -8,7 +8,7 @@ The baseline is [v1.0.0 at 80d9be8](https://github.com/interchained/DORA-ALGO/co
 
 | Evidence needed | Implementation on the branch | Remaining verification |
 | --- | --- | --- |
-| Legal transitions and deterministic replay | [Contract](DORA-SPEC.md), 49 state/event cases, 361 ordered signal pairs, replay of 384 event prefixes per format | Compare frozen scenarios in fresh processes. Expand coverage when a new state or signal is added. |
+| Legal transitions and deterministic replay | [Contract](DORA-SPEC.md), 49 state/event cases, 361 ordered signal pairs, replay of 384 event prefixes per format | Replay frozen scenarios in fresh processes. Expand coverage when a new state or signal is added. |
 | Inspectable decisions and provenance | Field source revisions, suppression reasons, replay trace and distinct appointment report flag | Independently check corrections, conflicting inputs, interruptions and refusal. Verify the host omits unknown appointment flags. |
 | Presentation isolation | Per-session identity and wording packs, rotation through 173 built-in alternatives | Test changes of brand and seed. Review each deployment's factual claims and permissions. |
 | Regression and performance | Locked compiler, clean ESM/CJS builds, Node 22 and 24 CI, synthetic latency measurements | Evaluate identical artifacts with versioned scenarios, preserve failures and document sample sizes. |
@@ -17,8 +17,8 @@ The baseline is [v1.0.0 at 80d9be8](https://github.com/interchained/DORA-ALGO/co
 
 ### Next engineering actions
 
-1. Freeze the evaluation contracts, operator actions, expected outcomes, negative cases and configuration separately from engine code. Preserve the original version and the unchanged checkpoint 4 artifacts. A v1.0 run produced after v1.1 development is retrospective.
-2. Run the original distribution first, then the candidate with the same evaluator. Capture the artifact, corpus, evaluator and configuration digests. Distinguish unsupported operations from behavioral failures. Record replay of intermediate decisions, rotation, factual constraints, module parity and latency.
+1. Freeze the evaluation contracts, operator actions, expected outcomes, negative cases and configuration separately from engine code. Use the current 1.1 artifacts for the first DORA-EVAL run. Earlier v1.0 tests remain historical regression evidence.
+2. Evaluate both module formats of the current build. Save the result as a reference for future revisions. Capture the artifact, corpus, evaluator and configuration digests. Distinguish unsupported operations from behavioral failures. Record replay of intermediate decisions, rotation, factual constraints, module parity and latency.
 3. Keep private held-out conversations out of this repository. Record human assessments separately. Leave the proposed intelligence index unscored until weights, review methods and minimum evidence are agreed.
 4. Review the findings before changing the reasoning core again. Add regressions without quietly replacing earlier expectations. A candidate verdict never triggers an external action.
 
