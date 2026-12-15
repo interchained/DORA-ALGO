@@ -18,6 +18,14 @@ A new session starts active with an opening. Active exposes one suggestion. Awai
 
 Every accepted event increments the revision. Re-read the token after every event. Use a unique opaque seed per conversation. Tokens contain the seed and rendered text. Protect them like conversation records. They provide stale-action detection only. Hosts must serialize competing updates and trust only states they produced or replayed.
 
+### Timing and refusal
+
+Timing prioritizes the time question. It keeps service and stylist discovery ahead of a booking offer, skipping known facts and previously delivered questions. If a guest supplies a time and service without a stylist preference, ask about the stylist. A booking offer becomes actionable only after service, stylist and availability are populated. An explicit flexible preference may be recorded as such. Omit unknown answers. Do not fill them with a default. When every outstanding question has been delivered but a fact is still missing, the engine waits and records `missing-details` for booking. An observation with the missing facts can reopen the plan. A reported or verified appointment still takes precedence.
+
+A `notready` or `elsewhere` acknowledgment leaves only a close. Continuing never inserts an unsolicited concierge introduction into that plan. This says nothing about the guest's channel preference. A later explicit `ready` can initiate a new plan. A stop still closes immediately.
+
+This changes routing within the unreleased 1.1 branch. Pin the exact artifact digest as well as the version for replay. Keep sessions started on earlier builds on their original artifact. Do not reuse a previous build's pending queue.
+
 ### Choosing a plan
 
 An observation accepts a single signal or an array of one to 19 signals. Duplicate entries collapse. The first present signal in the following priority order wins regardless of input order.

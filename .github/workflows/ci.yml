@@ -19,3 +19,4 @@ jobs:
       - run: npm test
       - run: npm run test:eval
       - run: npm run eval
+      - run: npm run test:phase2

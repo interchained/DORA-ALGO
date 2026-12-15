@@ -158,7 +158,7 @@ export interface Pack {
     conciergeNumber?: string;
     wording?: Partial<Record<Objective, string[]>>;
 }
-export type Suppression = 'verified-appointment' | 'reported-appointment' | 'delivered' | 'known' | 'declined';
+export type Suppression = 'missing-details' | 'verified-appointment' | 'reported-appointment' | 'delivered' | 'known' | 'declined';
 export interface State {
     reasons: Partial<Record<Objective, Suppression>>;
     pack: Pack;

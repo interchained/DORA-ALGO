@@ -19,7 +19,8 @@
     "build": "node scripts/build.mjs",
     "bench": "node scripts/bench.mjs",
     "eval": "node eval/run.mjs",
-    "test:eval": "node --test eval/evaluator.test.mjs"
+    "test:eval": "node --test eval/evaluator.test.mjs",
+    "test:phase2": "node --test eval/phase2/*.test.mjs"
   },
   "files": [
     "dist",

@@ -306,13 +306,14 @@ const P = {
     new: ['owner', 'concierge', 'discover'],
     ready: ['service', 'style', 'time', 'booking'],
     busy: ['busy'],
-    timing: ['time', 'booking'],
+    // Prioritize timing without losing the other discovery questions.
+    timing: ['time', 'service', 'style', 'booking'],
     price: ['price'],
-    elsewhere: ['elsewhere', 'concierge', 'close'],
+    elsewhere: ['elsewhere', 'close'],
     complaint: ['complaint'],
     occasion: ['occasion'],
     booked: ['booked', 'concierge', 'close'],
-    notready: ['notready', 'concierge', 'close'],
+    notready: ['notready', 'close'],
     skeptic: ['verify'],
     voicemail: ['voicemail'],
     done: [],
@@ -504,6 +505,13 @@ function activate(s) {
         }
         return true;
     });
+    // A delivered question is suppressed, but its answer may still be missing.
+    // Keep the future plan visible until booking would become actionable.
+    if (s.queue[0] === 'booking' && !(c.service && c.stylist && c.availability)) {
+        s.queue.shift();
+        s.suppressed.push('booking');
+        s.reasons.booking = 'missing-details';
+    }
     s.phase = s.queue.length ? 'active' : 'awaiting';
     return s;
 }
