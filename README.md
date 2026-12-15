@@ -14,6 +14,8 @@ See the [engineering roadmap](ROADMAP.md) for acceptance criteria and open work.
 
 In a Git checkout, run `npm run test:eval` and `npm run eval` after the build and engine tests. The [evaluation protocol](eval/SPEC.md) and [reference result](eval/reports/1.1.0-da9cca1.json) separate engineering checks from release approval. The public scenarios contain synthetic conversations.
 
+The [Phase II results](eval/phase2/FINDINGS.md) preserve two missed decisions and the corrected run. Run `npm run test:phase2` to check the frozen public challenges on the current distribution. For in-flight sessions pin the exact artifact, since the planner changed within the 1.1 branch.
+
 ## Integration
 
 Import from `dist/engine.mjs` (ES modules) or use `require('./dist/engine.cjs')` (CommonJS). The TypeScript contract is `dist/engine.d.ts`. The host may also install the supplied npm tarball locally. Runtime dependencies: none. A modern ES2022 runtime is required.

@@ -8,6 +8,8 @@ The baseline is [v1.0.0 at 80d9be8](https://github.com/interchained/DORA-ALGO/co
 
 **Status** [DORA-EVAL 0.1](eval/SPEC.md) passed its public development checks on the current build. [Evidence](eval/reports/1.1.0-da9cca1.json) covers 20 conversations and 376 replay comparisons. Phase I remains open for independent, held-out and operational assessment. The earlier 1.0 suite is historical regression evidence. This evaluation makes no claim of improvement over 1.0.
 
+**Phase II development pilot** The [frozen comparison](eval/phase2/FINDINGS.md) exposed two missed actions. The routing patch moved from 18/20 to 20/20 on those same cases, matching the conventional rules arm. The four additional probes passed. The [blind review proposal](eval/phase2/REVIEW.md) specifically tests whether the change causes excessive silence or missed assistance on new inputs. No independent outcome is claimed.
+
 ### Engineering backlog review
 
 | Section | Evidence on this branch | Next action |
@@ -19,7 +21,7 @@ The baseline is [v1.0.0 at 80d9be8](https://github.com/interchained/DORA-ALGO/co
 | 05 · Conversation | [Price interruption](eval/contracts.mjs), refusal, recovery, ambiguous intent and service corrections have explicit test expectations. | Evaluate prioritization, phrase eligibility and escalation on independent multi-turn cases. |
 | 06 · Evidence | [Audit reconstruction](DORA-SPEC.md#reconstructing-a-decision), field revisions, suppression reasons and independent replay of every fixture prefix. | Oracle will compare traces across future revisions with the corpus and evaluator held fixed. |
 | 07 · API | Malformed event, unsupported state version, stale action and cross-session token tests. | Verify that hosts start new sessions with unique seeds, omit unknown verification flags and protect sensitive traces. |
-| 08 · Evaluation | 83 engine tests, five evaluator tests and [frozen development contracts](eval/contract-lock.json). | Keep held-out cases private. Define blind grading and review critical claim support before scoring usefulness. |
+| 08 · Evaluation | 89 engine tests, five original evaluator checks, 28 Phase II tests and [frozen development contracts](eval/contract-lock.json). | Keep held-out cases private. Define blind grading and review critical claim support before scoring usefulness. |
 | 09 · Performance | Three synthetic history sizes, 1,000 warmups and 5,000 timed samples per operation. | Benchmark representative pack sizes and session lengths on the deployment hardware. |
 | 10 · Release | [Clean-build CI](.github/workflows/ci.yml) on Node 22 and 24, compiled ESM/CJS parity and locked TypeScript. | Review migration behavior and release evidence before merging, tagging or rollout. |
 | 11 · Integration | Host boundaries are specified. This branch makes no live CRM changes. | Muse verifies observation mapping and suppression of duplicate bookings. The Architect evaluates suggestions and outcomes at Mint. |
