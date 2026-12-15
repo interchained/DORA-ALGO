@@ -33,7 +33,7 @@ const js = [
   bundle(
     'lab',
     'core.mjs',
-    'start,advance,finish,teacherPacket,readGrades,seed,rubrics',
+    'start,advance,finish,teacherPacket,readGrades,gradesVersion,compatibleManifest,seed,rubrics',
   ),
   bundle('pilot', '../phase2/cases.mjs', 'cases'),
   bundle('judge', '../phase2/measure.mjs', 'assess'),

@@ -1108,7 +1108,22 @@ function readGrades(input, packet) {
   };
 }
 
-return {start,advance,finish,teacherPacket,readGrades,seed,rubrics};})();
+// The first 1.1 lab omitted gradesVersion from its browser exports. Accept its
+// saved runs only with identical engine, evaluator and corpus fingerprints.
+const originalLab =
+  '47cf68f4975d38dca94b2e6a2e5b5b650a6e605a4ab7ee803444518cb15fa739';
+function compatibleManifest(saved, current) {
+  return (
+    !!saved &&
+    Object.keys(saved).length === Object.keys(current).length &&
+    Object.entries(current).every(
+      ([key, value]) =>
+        saved[key] === value || (key === 'lab' && saved.lab === originalLab),
+    )
+  );
+}
+
+return {start,advance,finish,teacherPacket,readGrades,gradesVersion,compatibleManifest,seed,rubrics};})();
 const pilot=(()=>{
 // Public development challenges only. Never use for blind confirmation.
 // Null is a deliberate decision to remain silent. A string is a single observation.
@@ -1289,7 +1304,7 @@ function summarize(rows) {
 }
 
 return {assess};})();
-const manifest={"engine":"3e2c3301cb61d6242536495b1c72f62e74c78b64b7d2184d1a8c10994eb39843","lab":"47cf68f4975d38dca94b2e6a2e5b5b650a6e605a4ab7ee803444518cb15fa739","corpus":"8f775111465acc5e4d348cc969d34d4e2a4fd5157a3159bf5265506ec9449c17","grader":"97db5ddd2f718e8cb83297dbd95d0076554e8853ca9d1f9d3041a893714a5eba","algorithm":"SHA-512/256"};
+const manifest={"engine":"3e2c3301cb61d6242536495b1c72f62e74c78b64b7d2184d1a8c10994eb39843","lab":"5a8ab49bf0872dd0b5bbc9e5fefda9374728a866c5e8f738fe28cfffbc69a617","corpus":"8f775111465acc5e4d348cc969d34d4e2a4fd5157a3159bf5265506ec9449c17","grader":"97db5ddd2f718e8cb83297dbd95d0076554e8853ca9d1f9d3041a893714a5eba","algorithm":"SHA-512/256"};
 'use strict';
 const $ = (id) => document.getElementById(id);
 const all = (q) => [...document.querySelectorAll(q)];
@@ -2016,7 +2031,7 @@ button('restore', () =>
   load((file) => {
     if (
       file.schema !== 'dora.lab.v1' ||
-      json(file.manifest) !== json(manifest) ||
+      !lab.compatibleManifest(file.manifest, manifest) ||
       !Array.isArray(file.runs) ||
       !file.runs.length
     )

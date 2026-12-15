@@ -188,3 +188,18 @@ export function readGrades(input, packet) {
     items,
   };
 }
+
+// The first 1.1 lab omitted gradesVersion from its browser exports. Accept its
+// saved runs only with identical engine, evaluator and corpus fingerprints.
+const originalLab =
+  '47cf68f4975d38dca94b2e6a2e5b5b650a6e605a4ab7ee803444518cb15fa739';
+export function compatibleManifest(saved, current) {
+  return (
+    !!saved &&
+    Object.keys(saved).length === Object.keys(current).length &&
+    Object.entries(current).every(
+      ([key, value]) =>
+        saved[key] === value || (key === 'lab' && saved.lab === originalLab),
+    )
+  );
+}
