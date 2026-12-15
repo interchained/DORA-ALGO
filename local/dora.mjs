@@ -15,7 +15,7 @@ const addr = '127.0.0.1:' + port,
   url = 'http://' + addr;
 const name = 'dora.local.v1';
 const cmd = process.argv[2] || 'serve';
-const identity = { name, build, hostVersion: '1.2.0' };
+const identity = { name, build, hostVersion: '1.2.1' };
 const maxBytes = 12 * 1024 * 1024;
 
 function serve() {
@@ -188,8 +188,9 @@ async function client() {
   }
   const rl = createInterface({ input: process.stdin, output: process.stdout });
   console.log(
-    'DORA 1.1 | Simulation only. Sessions saved on this machine.\nEnter /ready I want to book, /answer Cut, /memory, /threads, /open ID, /used, /replace, /why, /new, /end or /quit. Plain text defaults to unknown.',
+    'DORA 1.1 | Simulation only. Sessions saved on this machine.\nAuto mark used is on. Use /manual or /auto to switch.\nEnter /warm Hello, /ready I want to book, /answer Cut, /memory, /threads, /open ID, /used, /replace, /why, /new, /end or /quit. Plain text defaults to unknown.',
   );
+  let auto = true;
   let s = process.argv[3]
     ? await request({ op: 'read', id: process.argv[3] })
     : await request({ op: 'new' });
@@ -209,6 +210,11 @@ async function client() {
       if (s.phase === 'closed') break;
       let text = (await rl.question('You   ')).trim();
       if (text === '/quit') break;
+      if (text === '/manual' || text === '/auto') {
+        auto = text === '/auto';
+        console.log('Auto mark used is ' + (auto ? 'on.' : 'off.'));
+        continue;
+      }
       if (text === '/memory') {
         console.log(s.id, s.head, s.memory);
         continue;
@@ -252,7 +258,11 @@ async function client() {
             input = { kind: 'text', text: note, signal, patch };
           } else input = { kind: 'text', text: body, signal: code };
         }
-        s = await ask({ op: 'act', input });
+        const reply =
+          auto &&
+          (input.kind === 'answer' ||
+            (input.kind === 'text' && !text.startsWith('/observe ')));
+        s = await ask({ op: reply ? 'reply' : 'act', input });
       } catch (e) {
         console.log(e.message);
       }
