@@ -20,3 +20,5 @@ jobs:
       - run: npm run test:eval
       - run: npm run eval
       - run: npm run test:phase2
+      - run: npm run test:lab
+      - run: npm run lab && git diff --exit-code -- DORA-Eval-Lab.html

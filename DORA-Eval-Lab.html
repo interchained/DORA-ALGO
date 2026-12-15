@@ -1,0 +1,2083 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>DORA · Evaluation lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f2ee;color:#212320;font:15px/1.47 system-ui,sans-serif;--gold:#f1cb73;--muted:#63655e;--line:#dedfd8;--ink:#1b211f}
+header{background:var(--ink);color:white}.bar,main{width:min(1280px,94vw);margin:auto}
+.bar,.row,nav,.head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.bar{min-height:78px;padding:14px 0}.brand{font-weight:750;letter-spacing:4px;font-size:22px}.sub{font-size:13px;color:#c8c9bd}.grow{flex:1}.badge,.tag,.cap{font:600 11px/1.3 ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase}.badge{color:#a4e1c1}.tag{background:#f2efe3;padding:6px 10px;border-radius:5px;color:#625337}.cap{color:#78612d}
+main{padding:26px 0 50px}.head{margin-bottom:20px}h1,h2,h3,p{margin:0}h1{font:normal 36px/1.25 Georgia,serif}h2{font-size:17px}h3{font-size:14px}p{margin:6px 0 12px}.muted,small{color:var(--muted);font-size:13px}
+button,input,select,textarea{font:inherit;color:inherit;border-radius:7px;border:1px solid #d3d5ce;background:white;padding:10px 12px;min-width:0}
+button{cursor:pointer;color:#26342e;font-weight:600;font-size:13px;transition:background .15s}button:hover{background:#f4f1e7}button:disabled{opacity:.48;cursor:default}button:focus-visible,input:focus,select:focus,textarea:focus{outline:2px solid #b5832c;outline-offset:2px}
+.gold{background:var(--gold);border-color:var(--gold);color:#29220f}.gold:hover{background:#ffdf96}
+.primary{background:#243c32;color:white;border-color:#243c32}.primary:hover{background:#345545}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+input,textarea,select{width:100%;font-size:14px}textarea{resize:vertical}nav{gap:4px;border-bottom:1px solid #cdd0c8;margin-bottom:18px}
+nav button{border:0;border-radius:0;background:none;padding:12px 17px;border-bottom:3px solid transparent;color:#616860}
+nav button.active{color:#162e23;border-color:#aa7723}section[hidden], [hidden]{display:none!important}
+.grid{display:grid;grid-template-columns:minmax(290px,.82fr) minmax(0,1.5fr);gap:18px;align-items:start}
+.box{padding:21px;border:1px solid var(--line);background:#fff;border-radius:13px;box-shadow:0 3px 8px #191b1710}.stack{display:grid;gap:16px;min-width:0}
+.tabs{display:flex;gap:3px;background:#efefeb;border-radius:8px;padding:4px;margin-top:14px}
+.tabs button{border:0;background:none;flex:1;padding:9px 4px}.tabs button.active{background:#fff;box-shadow:0 2px 4px #0001}
+fieldset{padding:0;border:none;min-width:0;margin:0}details{margin-top:14px}summary{cursor:pointer;font-weight:600;font-size:13px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:9px}.wide{width:100%;margin-top:12px}.sep{padding-top:14px;margin-top:16px;border-top:1px solid var(--line)}
+.hero{background:#1d2e28;color:white;border:none;padding:25px}.hero .cap{color:var(--gold)}.hero .muted{color:#c5d0c9}
+.quote{font:normal 24px/1.4 Georgia,serif;margin:17px 0 12px;overflow-wrap:anywhere}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 20px}
+.stat{background:white;padding:16px 20px}.stat strong{display:block;font-size:24px;font-weight:600}.stat small{display:block}.success{color:#146347}.fail{color:#a03923}
+#timeline{max-height:380px;overflow:auto;margin-top:12px}.turn{border-top:1px solid var(--line);padding:13px 0;font-size:14px;overflow-wrap:anywhere}.turn .tag{display:inline-block;margin:0 7px 6px 0}.turn p{margin:4px 0}
+#notice{margin:0 0 16px;padding:10px 14px;border-left:4px solid #b6882e;background:#fff7e3;font-size:14px;overflow-wrap:anywhere}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;text-align:left}th,td{padding:11px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{font-size:12px;color:var(--muted)}pre{white-space:pre-wrap;word-break:break-word;font-size:12px;max-height:340px;overflow:auto;background:#f4f5f0;padding:12px}
+footer{margin-top:22px;color:#666c64;font-size:12px}#outcome{overflow-wrap:anywhere}.actions{margin-top:16px}.actions button{flex:1;white-space:nowrap}.hint{margin-top:10px}.step{padding:10px 0}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stat{padding:9px 12px}.box{padding:16px}nav button{padding:10px}.bar .sub{display:none}.bar{min-height:64px}h1{font-size:29px}.quote{font-size:21px}.stack{gap:10px}.head button{flex-grow:1}.bar .badge{font-size:10px}main{padding-top:15px}}
+</style></head><body>
+<header><div class="bar">
+<svg aria-hidden="true" viewBox="0 0 48 32" width="44" fill="none" stroke="#f1cb73" stroke-width="2"><path d="M2 16Q24 -11 46 16Q24 43 2 16Z"/><circle cx="24" cy="16" r="10"/><circle cx="24" cy="16" r="3" fill="#f1cb73"/></svg>
+<span class="brand">DORA</span><span class="sub">/ &nbsp; INTERCHAINED RESEARCH</span><span class="grow"></span><span class="badge">● &nbsp;Offline</span><span class="sub" id="version"></span>
+</div></header>
+<main>
+<div class="head"><div class="grow"><div class="cap">Conversation testing</div><h1>Evaluation lab</h1></div>
+<button id="evidence">Export evidence</button><button class="gold" id="teacher">Export for teacher ↓</button></div>
+<div class="stats">
+<div class="stat"><small>Finished runs</small><strong id="runs">0</strong></div>
+<div class="stat"><small>Objective matches</small><strong id="hits">—</strong></div>
+<div class="stat"><small>Review flags</small><strong id="flags">0</strong></div>
+<div class="stat"><small>DII · approval pending</small><strong>Unscored</strong></div>
+</div>
+<nav><button data-page="work" class="active">Run tests</button><button data-page="queue">Schedule <span id="qcount"></span></button><button data-page="results">Results</button><button data-page="grades">Teacher review</button></nav>
+<div id="notice" role="status" hidden></div>
+<section id="work" class="grid">
+<div class="box">
+<div class="row"><h2 class="grow">Test controls</h2><span class="tag" id="modeTag">Manual</span></div>
+<div class="tabs"><button data-mode="manual" class="active">Manual</button><button data-mode="step">Semi-auto</button><button data-mode="auto">Automatic</button></div>
+<p id="modeHelp" class="muted"></p>
+<div id="manual">
+<label for="note">Guest message · optional</label><textarea rows="2" id="note" placeholder="I’d like a cut on Monday."></textarea>
+<div class="duo"><div><label for="signal">Observation</label><select id="signal"></select></div>
+<div><label for="signal2">Additional signal</label><select id="signal2"></select></div></div>
+<details id="facts"><summary>Supply or correct facts</summary>
+<label for="service">Service</label><input id="service" placeholder="Cut">
+<label for="stylist">Stylist preference</label><input id="stylist" placeholder="A name or explicit flexibility">
+<label for="availability">Availability</label><input id="availability" placeholder="Monday">
+<small>Blank keeps prior facts. Enter – or - to clear a field.</small>
+<label for="appointment">Host appointment evidence</label><select id="appointment"><option value="">No update</option><option value="true">Verified by host</option><option value="false">Retract / correct</option></select>
+<label for="concierge">Concierge access</label><select id="concierge"><option value="">No update</option><option>known</option><option>provided</option><option>declined</option><option>unknown</option></select>
+<label for="familiarity">Familiarity</label><select id="familiarity"><option value="">No update</option><option>host</option><option>cohost</option><option>both</option><option>new</option><option>unknown</option></select>
+</details>
+<button id="observe" class="primary wide">Apply observation</button>
+<div class="row actions"><button data-action="used">Mark used</button><button data-action="replace">Replace</button></div>
+<div class="row actions"><button data-action="suspend">Suspend</button><button data-action="resume">Resume</button><button data-action="discard">Discard</button></div>
+<div class="row actions"><button id="finish" class="gold">Finish &amp; save run</button><button id="reset">Reset</button></div>
+</div>
+<div id="scripted" hidden>
+<label for="plan">Conversation or suite</label><select id="plan"></select>
+<p id="planHelp" class="muted"></p>
+<div class="row actions"><button class="primary" id="run">Run now</button><button id="scheduleLink">Schedule</button></div>
+<div id="stepInfo" class="step"></div>
+<button id="abandon" hidden>Stop walkthrough</button>
+</div>
+<details class="sep"><summary>Import custom conversations</summary>
+<p class="muted">Use the template to write a plan, or export a finished manual run from Results. Use fictional details only.</p>
+<div class="row"><button id="template">Template ↓</button><button id="loadPlan">Load JSON</button></div></details>
+</div>
+<div class="stack"><div class="box hero">
+<div class="row"><div class="cap grow" id="sessionTitle">Live simulation</div><span class="badge" id="phase"></span></div>
+<div id="quote" class="quote"></div><div id="reason" class="muted"></div>
+</div>
+<div class="box"><div class="row"><h2 class="grow">Conversation</h2><span id="progress" class="tag"></span></div>
+<div id="timeline"></div>
+<details class="sep"><summary>Decision evidence</summary><pre id="decision"></pre></details>
+</div>
+</div>
+</section>
+<section id="queue" class="grid" hidden>
+<div class="box"><h2>Schedule a test</h2>
+<label for="scheduledPlan">Conversation or suite</label><select id="scheduledPlan"></select>
+<label for="scheduledMode">Playback</label><select id="scheduledMode"><option value="auto">Automatic</option><option value="step">Semi-auto · wait for me</option></select>
+<label for="when">Start in local time</label><input id="when" type="datetime-local" step="1">
+<button class="primary wide" id="enqueue">Add to queue</button>
+<p class="muted hint">Keep this tab open and the device awake. A sleeping tab checks overdue runs when it wakes. Refreshing clears the queue. No messages are sent.</p>
+</div>
+<div class="box"><h2>Upcoming runs</h2><div id="jobs"></div></div></section>
+<section id="results" class="box" hidden><div class="row"><h2 class="grow">Run history</h2><button id="restore">Load evidence</button></div><p class="muted">Open a run to inspect its transcript and replay. Export any run as a reusable test plan.</p>
+<div class="scroll"><table><thead><tr><th>Conversation</th><th>Mode</th><th>Expected</th><th>Actual</th><th>Replay</th><th>Result</th><th>Teacher</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div><div id="outcome"></div></section>
+<section id="grades" class="box" hidden>
+<h2>Teacher review</h2><p>Export a packet with randomized IDs and no answer key. Give the JSON to your teacher. Ask for the completed JSON back, then load it here.</p>
+<p class="muted">Save your evidence file before leaving. To resume later, load it under Results first. A teacher can return multiple independent reviews using distinct reviewer codes.</p>
+<div class="row"><button id="makePacket" class="gold">Export for teacher ↓</button><button id="loadGrades">Load graded JSON</button></div>
+<div id="reviewList"></div>
+</section>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<footer>Simulation only · Use fictional data. Guest text is a note. You supply the signals. Nothing leaves this page unless you export it. Save evidence before refreshing. Teacher ratings are separate from outcomes and delivery.</footer>
+</main>
+<script>const api=(()=>{
+/** Concierge Intelligence — offline deterministic engine, no I/O. */
+const VERSION = '1.1.0';
+const BANK = {
+    open: {
+        label: 'Warm introduction',
+        why: 'Identify yourself and the salon without assuming the guest knows you.',
+        a: [
+            'Hi{guest}, it’s {{hostName}} over at {{businessName}}.',
+            'Hey{guest}, {{hostName}} here from {{businessName}}.',
+            'Hello{guest}, this is {{hostName}} calling from {{businessName}}.',
+        ],
+        b: [
+            'How have you been?',
+            'How are you doing today?',
+            'Do you have a quick moment to talk?',
+        ],
+    },
+    owner: {
+        label: 'Establish ownership',
+        why: 'Clarify who you are only when familiarity is absent or uncertain.',
+        a: [
+            'I wanted to introduce myself as one of the owners of {{businessName}}.',
+            'I’m one of the owners here at {{businessName}}.',
+            'I’m {{hostName}}, one of the owners of {{businessName}}, alongside {{cohostName}}.',
+        ],
+        b: [
+            'I wanted to personally introduce myself and let you know we’re here if you need anything.',
+            'We’d love to make it easier for you to reach us directly.',
+            'I’m reaching out personally to reconnect with our guests and share our updated contact information.',
+        ],
+    },
+    cohost: {
+        label: 'Bridge through your co-host',
+        why: 'Build on the existing relationship rather than restarting it.',
+        a: [
+            'I’m {{hostName}}, and I run {{businessName}} together with my co-host, {{cohostName}}.',
+            'You may know my co-host, {{cohostName}}. I’m {{hostName}}, and we’re the owners of {{businessName}}.',
+        ],
+        b: [
+            'I wanted to make sure you have a direct way to reach us.',
+            'I’m happy to help coordinate anything you need with the salon.',
+            'I wanted to say hello and let you know I’m available to assist you.',
+        ],
+    },
+    reconnect: {
+        label: 'Reconnect naturally',
+        why: 'Acknowledge familiarity and give the guest room to speak.',
+        a: [
+            'It’s great to catch up with you.',
+            'I’m glad I caught you.',
+            'It’s lovely to hear from you.',
+        ],
+        b: [
+            'How have things been with you lately?',
+            'How’s everything going on your end?',
+            'What have you been up to lately?',
+        ],
+    },
+    concierge: {
+        label: 'Establish concierge access',
+        why: 'Provide a useful contact channel without making an appointment a condition.',
+        a: [
+            'We’ve set up a dedicated concierge line: {{conciergeNumber}}.',
+            'Our new direct call and text number is {{conciergeNumber}}.',
+            'You can now reach our concierge directly at {{conciergeNumber}}.',
+        ],
+        b: [
+            'Please feel free to save it for when you need us.',
+            'You’re welcome to call or text whenever you need help with an appointment or a question.',
+            'We’d be happy to help coordinate your visits whenever you need us.',
+        ],
+    },
+    discover: {
+        label: 'Discover an actual need',
+        why: 'Ask one open question; avoid assuming service or readiness.',
+        a: [
+            'Is there anything we could help you with at the moment?',
+            'Have you been thinking about anything different for your hair?',
+            'Is there anything you’ve been wanting to ask us about?',
+        ],
+        b: [
+            'I’m happy to help if you’d like.',
+            'We can always explore options together.',
+            'Whenever it’s useful to you, we’re here.',
+        ],
+    },
+    service: {
+        label: 'Clarify service',
+        why: 'Establish the desired service before offering an appointment.',
+        a: [
+            'What were you hoping to have done?',
+            'Were you thinking about maintaining your current look or trying something different?',
+            'What would you like us to help you with?',
+        ],
+        b: [
+            'I’d be happy to help find the right service.',
+            'We can work out what makes sense for you.',
+            'That will help me coordinate the right appointment.',
+        ],
+    },
+    style: {
+        label: 'Clarify stylist preference',
+        why: 'Preserve the guest’s relationship with a preferred stylist.',
+        a: [
+            'Is there someone on our team you’d prefer to see?',
+            'Do you have a preferred stylist, or are you flexible?',
+            'Would you like me to help pair you with someone?',
+        ],
+        b: [
+            'We can work around your preference.',
+            'I’d be happy to help coordinate that.',
+        ],
+    },
+    time: {
+        label: 'Establish timing',
+        why: 'Discover scheduling needs; no unverified promises of availability.',
+        a: [
+            'What days or times usually work best for you?',
+            'Would you prefer something sooner or a little further out?',
+            'When would be most convenient for you?',
+        ],
+        b: [
+            'I can check what we actually have available.',
+            'I’d be happy to look at options for you.',
+            'We can see what works around your schedule.',
+        ],
+    },
+    booking: {
+        label: 'Offer booking assistance',
+        why: 'Only offer to check availability; confirm the actual booking in the CRM.',
+        a: [
+            'Would you like me to check our availability for you?',
+            'I’d be happy to look at the schedule with you.',
+            'If you’re ready, I can help coordinate your next visit.',
+        ],
+        b: [
+            'We’ll confirm the details together before booking.',
+            'We can see what works without committing you to anything.',
+            'I’ll check the actual openings before making any promises.',
+        ],
+    },
+    busy: {
+        label: 'Respect their time',
+        why: 'The guest said they cannot talk; acknowledge and allow a callback preference to be observed.',
+        a: [
+            'Of course, I don’t want to interrupt your day.',
+            'Absolutely, I’ll let you get back to what you’re doing.',
+            'No worries at all.',
+        ],
+        b: [
+            'Would you prefer to reach out to us when it’s convenient, or would you like me to call another time?',
+            'Is there a better time you’d like me to reach you, or shall I leave it with you?',
+            'You’re welcome to contact {{businessName}} whenever it works for you.',
+        ],
+    },
+    price: {
+        label: 'Explore service and budget transparently',
+        why: 'Offer consultation or pricing clarity without inventing discounts.',
+        a: [
+            'I understand. We can look at service options that make sense for what you need.',
+            'Absolutely, I want you to know the cost before you decide.',
+            'I appreciate you telling me that.',
+        ],
+        b: [
+            'Would it help if we looked at suitable services and confirmed the pricing first?',
+            'If you’d like, we can arrange a consultation to explore options within your budget.',
+            'Would you like me to check what options are appropriate before you make any decision?',
+        ],
+    },
+    elsewhere: {
+        label: 'Respect their current stylist',
+        why: 'Do not pressure the guest to leave a relationship they value.',
+        a: [
+            'I’m glad you’ve found someone you’re comfortable with.',
+            'I understand; finding a stylist you trust is very personal.',
+            'I appreciate you letting me know.',
+        ],
+        b: [
+            'Our door is always open if you ever need something we can help with.',
+            'You’re always welcome to reach out if you need a product or a service in the future.',
+            'I mainly wanted you to know that we’re available if you ever need us.',
+        ],
+    },
+    complaint: {
+        label: 'Listen to service feedback',
+        why: 'Prioritize listening and accountability over booking.',
+        a: [
+            'I’m sorry to hear your experience wasn’t what you hoped for.',
+            'I appreciate you being candid with me.',
+            'I’m sorry that happened.',
+        ],
+        b: [
+            'Would you be comfortable telling me a little more about what happened?',
+            'I’d like to understand your experience better, if you’re comfortable sharing it.',
+            'What would you have liked us to do differently?',
+        ],
+    },
+    recovery: {
+        label: 'Offer an appropriate recovery path',
+        why: 'Offer owner assistance without promising compensation or a result.',
+        a: [
+            'Thank you for explaining that to me.',
+            'I appreciate the opportunity to understand your experience.',
+            'That’s something I take seriously as an owner.',
+        ],
+        b: [
+            'If you’d like, I can look into it and discuss an appropriate next step with you.',
+            'Would you be comfortable with me reviewing this and following up?',
+            'If you ever want to explore a return visit, I’d be happy to personally coordinate a consultation.',
+        ],
+    },
+    occasion: {
+        label: 'Explore future timing',
+        why: 'Let the guest determine the timeline and whether a consultation is helpful.',
+        a: [
+            'That sounds like something we could help you plan for.',
+            'We’d love to help whenever the timing is right.',
+            'I’d be happy to discuss your timeline.',
+        ],
+        b: [
+            'Would a consultation ahead of time be useful to you?',
+            'When would you ideally want to start planning your hair?',
+            'Is there a timeframe you’d like us to keep in mind?',
+        ],
+    },
+    booked: {
+        label: 'Support existing appointment',
+        why: 'Avoid duplicate bookings; offer preparation or changes only if requested.',
+        a: [
+            'Thanks for letting me know.',
+            'I appreciate the update.',
+            'I’m glad we could connect.',
+        ],
+        b: [
+            'Would you like me to check the details?',
+            'If you need to make any changes, we’d be happy to help.',
+            'Is there anything you’d like me to look into?',
+        ],
+    },
+    notready: {
+        label: 'Leave the door open',
+        why: 'Respect that the guest does not currently want to book.',
+        a: [
+            'Of course, there’s no rush.',
+            'That’s absolutely fine.',
+            'I completely understand.',
+        ],
+        b: [
+            'We’d love to see you whenever the time is right for you.',
+            'I mainly wanted you to know we’re here whenever you need us.',
+            'Feel free to reach out whenever it’s convenient for you.',
+        ],
+    },
+    verify: {
+        label: 'Offer independent verification',
+        why: 'Clearly explain the owner outreach and allow verification via established channels.',
+        a: [
+            'That’s a fair question. I’m calling as an owner of {{businessName}} to reconnect with previous guests and share our concierge contact information.',
+            'I understand your caution. This is personal outreach from {{businessName}}, and we’d love to welcome you back if you’re interested.',
+        ],
+        b: [
+            'You can verify us through our established main salon number or official website; I’m not asking for payment or personal information.',
+            'Please feel free to look us up independently. There’s no obligation to continue this call.',
+        ],
+    },
+    voicemail: {
+        label: 'Brief voicemail',
+        why: 'Keep the message non-sensitive and do not assume permission for further outreach.',
+        a: [
+            'Hi, this is {{hostName}} from {{businessName}}.',
+            'Hello, {{hostName}} here from {{businessName}}.',
+        ],
+        b: [
+            'I wanted to share our updated concierge contact information. If you’d like to reach us, call or text {{conciergeNumber}}. Have a lovely day.',
+            'I was reaching out personally to say hello. You can reach our concierge at {{conciergeNumber}} whenever you need us. Thank you.',
+        ],
+    },
+    close: {
+        label: 'Warm close',
+        why: 'Close the conversation without introducing unnecessary new asks.',
+        a: [
+            'It was lovely speaking with you.',
+            'Thank you for taking a moment to talk with me.',
+            'I appreciate your time today.',
+        ],
+        b: [
+            'Have a wonderful day.',
+            'We’re here whenever you need us.',
+            'Take care, and enjoy the rest of your day.',
+        ],
+    },
+};
+const DEFAULT = {
+    guest: '',
+    familiarity: 'unknown',
+    concierge: 'unknown',
+    service: '',
+    stylist: '',
+    availability: '',
+    existingAppointment: false,
+};
+const P = {
+    unknown: [],
+    start: ['open'],
+    warm: ['reconnect', 'concierge', 'discover'],
+    new: ['owner', 'concierge', 'discover'],
+    ready: ['service', 'style', 'time', 'booking'],
+    busy: ['busy'],
+    // Prioritize timing without losing the other discovery questions.
+    timing: ['time', 'service', 'style', 'booking'],
+    price: ['price'],
+    elsewhere: ['elsewhere', 'close'],
+    complaint: ['complaint'],
+    occasion: ['occasion'],
+    booked: ['booked', 'concierge', 'close'],
+    notready: ['notready', 'close'],
+    skeptic: ['verify'],
+    voicemail: ['voicemail'],
+    done: [],
+    continue: [],
+    recovery_requested: ['recovery'],
+};
+function hash(s) {
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+}
+function plain(x) {
+    return (!!x &&
+        typeof x === 'object' &&
+        [Object.prototype, null].includes(Object.getPrototypeOf(x)) &&
+        Reflect.ownKeys(x).every((k) => typeof k === 'string' &&
+            Object.getOwnPropertyDescriptor(x, k)?.enumerable &&
+            Object.hasOwn(Object.getOwnPropertyDescriptor(x, k), 'value')));
+}
+function validateEvent(e) {
+    if (!plain(e) || !Object.hasOwn(e, 'type') || typeof e.type !== 'string')
+        throw new Error('Invalid event');
+    const keys = e.type === 'observe'
+        ? ['type', 'signal', 'patch']
+        : ['end', 'suspend', 'resume', 'discard'].includes(e.type)
+            ? ['type']
+            : ['type', 'token'];
+    if (Object.keys(e).some((k) => !keys.includes(k)))
+        throw new Error('Unexpected event field');
+}
+function patchContext(c, p = {}) {
+    if (!plain(p))
+        throw new Error('Invalid context patch');
+    for (const [k, v] of Object.entries(p)) {
+        if (!Object.hasOwn(DEFAULT, k))
+            throw new Error('Unknown context field: ' + k);
+        if (k === 'existingAppointment') {
+            if (typeof v !== 'boolean')
+                throw new Error('Invalid appointment flag');
+            continue;
+        }
+        if (typeof v !== 'string' ||
+            /[{}]/.test(v) ||
+            v.length > 500 ||
+            /[\u0000-\u001f\u007f]/.test(v))
+            throw new Error('Invalid context value: ' + k);
+        const allowed = {
+            familiarity: ['unknown', 'new', 'host', 'cohost', 'both'],
+            concierge: ['unknown', 'provided', 'known', 'declined'],
+        };
+        if (allowed[k] && !allowed[k].includes(v))
+            throw new Error('Invalid context enum: ' + k);
+    }
+    const next = { ...c, ...p };
+    for (const k of ['guest', 'service', 'stylist', 'availability'])
+        next[k] = next[k].trim();
+    return next;
+}
+const defaults = {
+    hostName: 'your host',
+    businessName: 'our salon',
+    cohostName: 'my colleague',
+    conciergeNumber: 'this number',
+};
+const placeholders = /\{\{(hostName|businessName|cohostName|conciergeNumber)\}\}|\{guest\}/g;
+function render(line, pack, guest) {
+    return line.replace(placeholders, (_, key) => key ? (pack[key] ?? defaults[key]) : guest ? ', ' + guest : '');
+}
+function cleanText(x) {
+    return (typeof x === 'string' &&
+        !!x.trim() &&
+        x.length <= 500 &&
+        !/[{}\u0000-\u001f\u007f]/.test(x));
+}
+function validatePack(pack, guest) {
+    if (!plain(pack))
+        throw new Error('Invalid pack');
+    for (const [k, v] of Object.entries(pack)) {
+        if (k === 'wording')
+            continue;
+        if (!Object.hasOwn(defaults, k) || !cleanText(v))
+            throw new Error('Invalid identity field');
+    }
+    if (pack.wording !== undefined) {
+        if (!plain(pack.wording))
+            throw new Error('Invalid wording');
+        for (const [id, lines] of Object.entries(pack.wording)) {
+            if (!Object.hasOwn(BANK, id) ||
+                !Array.isArray(lines) ||
+                !lines.length ||
+                lines.length > 100)
+                throw new Error('Invalid variants');
+            const seen = new Set();
+            for (const line of lines) {
+                if (typeof line !== 'string' || line.length > 500)
+                    throw new Error('Invalid template');
+                const text = render(line, pack, guest);
+                if (!cleanText(text) || seen.has(text))
+                    throw new Error('Invalid or duplicate rendered variant');
+                seen.add(text);
+            }
+        }
+    }
+    return JSON.parse(JSON.stringify(pack));
+}
+// A compound turn is one observation. Consent and disengagement outrank intent.
+const precedence = [
+    'done',
+    'voicemail',
+    'notready',
+    'elsewhere',
+    'busy',
+    'complaint',
+    'skeptic',
+    'recovery_requested',
+    'unknown',
+    'booked',
+    'price',
+    'occasion',
+    'ready',
+    'timing',
+    'new',
+    'warm',
+    'start',
+    'continue',
+];
+function normalize(input) {
+    const list = typeof input === 'string' ? [input] : input;
+    if (!Array.isArray(list) || !list.length || list.length > precedence.length)
+        throw new Error('Invalid observation');
+    for (const x of list)
+        if (!precedence.includes(x))
+            throw new Error('Unknown signal');
+    return precedence.filter((x) => list.includes(x));
+}
+const fields = {
+    service: 'service',
+    stylist: 'style',
+    availability: 'time',
+    concierge: 'concierge',
+    existingAppointment: 'booking',
+};
+function facts(c) {
+    const result = [];
+    for (const key of Object.keys(fields)) {
+        if (key === 'concierge' ? ['known', 'provided'].includes(c[key]) : !!c[key])
+            result.push(fields[key]);
+    }
+    return result;
+}
+function activate(s) {
+    const c = s.context;
+    let q = [...P[s.intent]];
+    if (s.intent === 'new' || s.intent === 'warm') {
+        q[0] =
+            c.familiarity === 'cohost'
+                ? 'cohost'
+                : ['host', 'both'].includes(c.familiarity) ||
+                    (s.intent === 'warm' && c.familiarity === 'unknown')
+                    ? 'reconnect'
+                    : 'owner';
+    }
+    s.suppressed = [];
+    s.reasons = {};
+    if ((s.appointmentReported || c.existingAppointment) &&
+        q.includes('booking')) {
+        s.suppressed = q;
+        for (const x of q)
+            s.reasons[x] = c.existingAppointment
+                ? 'verified-appointment'
+                : 'reported-appointment';
+        q = ['booked'];
+    }
+    s.queue = q.filter((x) => {
+        const reason = x === 'concierge' && c.concierge === 'declined'
+            ? 'declined'
+            : s.achieved.includes(x)
+                ? 'known'
+                : s.completed.includes(x)
+                    ? 'delivered'
+                    : null;
+        if (reason) {
+            s.reasons[x] = reason;
+            s.suppressed.push(x);
+            return false;
+        }
+        return true;
+    });
+    // A delivered question is suppressed, but its answer may still be missing.
+    // Keep the future plan visible until booking would become actionable.
+    if (s.queue[0] === 'booking' && !(c.service && c.stylist && c.availability)) {
+        s.queue.shift();
+        s.suppressed.push('booking');
+        s.reasons.booking = 'missing-details';
+    }
+    s.phase = s.queue.length ? 'active' : 'awaiting';
+    return s;
+}
+function createSession(seed, context = {}, pack = {}) {
+    if (typeof seed !== 'string' || !seed.trim() || seed.length > 500)
+        throw new Error('A stable session seed is required');
+    const c = patchContext(DEFAULT, context);
+    return activate({
+        version: VERSION,
+        seed,
+        pack: validatePack(pack, c.guest),
+        appointmentReported: false,
+        context: c,
+        signal: 'start',
+        intent: 'start',
+        observations: [],
+        suspended: [],
+        achieved: facts(c),
+        reasons: {},
+        suppressed: [],
+        queue: [],
+        completed: [],
+        rotations: {},
+        phase: 'awaiting',
+        revision: 0,
+        history: [],
+    });
+}
+function check(s) {
+    if (!s || s.version !== VERSION)
+        throw new Error('Unsupported state version');
+    if (!['active', 'awaiting', 'closed'].includes(s.phase) ||
+        !Number.isSafeInteger(s.revision) ||
+        s.revision < 0 ||
+        !precedence.includes(s.intent) ||
+        !Array.isArray(s.queue) ||
+        s.queue.some((x) => !Object.hasOwn(BANK, x)) ||
+        (s.phase === 'active' && !s.queue.length) ||
+        (s.phase === 'closed' && (s.queue.length || s.suspended.length)))
+        throw new Error('Invalid state');
+}
+function current(s) {
+    check(s);
+    if (s.phase !== 'active')
+        return null;
+    const objective = s.queue[0], o = BANK[objective], n = s.rotations[objective] ?? 0;
+    const lines = s.pack.wording?.[objective];
+    const total = lines?.length ?? o.a.length * o.b.length, i = (hash(s.seed + '|' + objective) + n) % total;
+    const text = render(lines?.[i] ?? o.a[Math.floor(i / o.b.length)] + ' ' + o.b[i % o.b.length], s.pack, s.context.guest);
+    return {
+        objective,
+        text,
+        reason: o.why,
+        variant: i + 1,
+        total,
+        cycle: Math.floor(n / total) + 1,
+        token: JSON.stringify([VERSION, s.seed, s.revision, objective, n, text]),
+    };
+}
+function close(s) {
+    s.queue = [];
+    s.suppressed = [];
+    s.reasons = {};
+    s.suspended = [];
+    s.phase = 'closed';
+    return s;
+}
+function suspend(s) {
+    if (!s.queue.length)
+        throw new Error('Nothing to suspend');
+    s.suspended = s.suspended.filter((x) => x !== s.intent);
+    s.suspended.push(s.intent);
+    s.intent = 'unknown';
+    s.suppressed = [];
+    s.reasons = {};
+    s.queue = [];
+    s.phase = 'awaiting';
+}
+const interruptions = [
+    'price',
+    'skeptic',
+    'complaint',
+    'occasion',
+    'recovery_requested',
+    'unknown',
+];
+function observe(s, event) {
+    const before = s.context;
+    const c = patchContext(before, event.patch);
+    if (c.guest !== before.guest)
+        validatePack(s.pack, c.guest);
+    s.context = c;
+    s.achieved = facts(c);
+    const signals = normalize(event.signal);
+    s.observations = signals;
+    const signal = (s.signal = signals[0]);
+    if (signals.includes('booked')) {
+        if (!s.appointmentReported)
+            s.completed = s.completed.filter((x) => x !== 'booked');
+        s.appointmentReported = true;
+    }
+    // Explicit host correction takes priority over a simultaneous report.
+    if (event.patch?.existingAppointment === false) {
+        s.appointmentReported = false;
+        s.suspended = s.suspended.filter((x) => x !== 'booked');
+        if (s.intent === 'booked')
+            s.intent = 'unknown';
+    }
+    for (const key of Object.keys(fields)) {
+        if (before[key] !== c[key]) {
+            s.completed = s.completed.filter((x) => x !== fields[key] && (key === 'concierge' || x !== 'booking'));
+        }
+    }
+    if (signal === 'done')
+        return close(s);
+    if (signal === 'continue')
+        return activate(s);
+    if (interruptions.includes(signal)) {
+        const deferred = signals.find((x) => x === 'ready' || x === 'timing');
+        if (deferred && signal !== 'unknown') {
+            s.suspended = [deferred];
+            s.queue = [];
+        }
+        if (s.queue.length && s.intent !== signal && s.intent !== 'start')
+            suspend(s);
+        if (s.intent !== signal && ['price', 'complaint'].includes(signal))
+            s.completed = s.completed.filter((x) => x !== signal && !(signal === 'complaint' && x === 'recovery'));
+    }
+    else
+        s.suspended = [];
+    s.suspended = s.suspended.filter((x) => x !== signal);
+    s.intent = signal === 'booked' && !s.appointmentReported ? 'unknown' : signal;
+    return activate(s);
+}
+/** Pure transition. No timestamps, randomness, I/O or external actions. */
+function dispatch(state, event) {
+    check(state);
+    if (state.phase === 'closed')
+        throw new Error('Session closed');
+    validateEvent(event);
+    const s = {
+        ...state,
+        context: { ...state.context },
+        pack: JSON.parse(JSON.stringify(state.pack)),
+        queue: [...state.queue],
+        observations: [...state.observations],
+        suspended: [...state.suspended],
+        reasons: { ...state.reasons },
+        suppressed: [...state.suppressed],
+        achieved: [...state.achieved],
+        completed: [...state.completed],
+        rotations: { ...state.rotations },
+        history: state.history.map(({ signal, script }) => ({
+            signal,
+            script: { ...script },
+        })),
+    };
+    s.revision++;
+    switch (event.type) {
+        case 'observe':
+            return observe(s, event);
+        case 'suspend':
+            suspend(s);
+            return s;
+        case 'discard':
+        case 'resume': {
+            if (!s.suspended.length)
+                throw new Error('Nothing suspended');
+            if (event.type === 'discard') {
+                s.suspended.pop();
+                return s;
+            }
+            if (s.queue.length)
+                throw new Error('Finish the current objective first');
+            s.intent = s.suspended.pop();
+            return activate(s);
+        }
+        case 'replace':
+        case 'used': {
+            const script = current(state);
+            if (!script || script.token !== event.token)
+                throw new Error('Stale or unavailable script token');
+            s.rotations[script.objective] = (s.rotations[script.objective] ?? 0) + 1;
+            if (event.type === 'replace')
+                return s;
+            s.history.push({ signal: s.intent, script });
+            s.completed.push(script.objective);
+            s.queue.shift();
+            // Delivery is not consent, comprehension, or a confirmed booking.
+            if (['voicemail', 'close'].includes(script.objective))
+                return close(s);
+            else
+                s.phase = 'awaiting';
+            return s;
+        }
+        case 'end':
+            return close(s);
+        default:
+            throw new Error('Unknown event type');
+    }
+}
+function replay(seed, context, events, pack = {}) {
+    if (!Array.isArray(events))
+        throw new Error('Invalid events');
+    let state = createSession(seed, context, pack);
+    for (const event of events)
+        state = dispatch(state, event);
+    return state;
+}
+function catalog(pack = {}) {
+    validatePack(pack, '');
+    return Object.entries(BANK).map(([id, x]) => ({
+        id: id,
+        label: x.label,
+        reason: x.why,
+        variants: pack.wording?.[id]?.length ?? x.a.length * x.b.length,
+    }));
+}
+function exportRecord(s) {
+    check(s);
+    return {
+        decision: {
+            intent: s.intent,
+            observations: [...s.observations],
+            suspended: [...s.suspended],
+            achieved: [...s.achieved],
+            reasons: { ...s.reasons },
+            suppressed: [...s.suppressed],
+            revision: s.revision,
+        },
+        schema: 'concierge.engine.v1',
+        engineVersion: VERSION,
+        appointmentReported: s.appointmentReported,
+        context: { ...s.context },
+        observedSignal: s.signal,
+        phase: s.phase,
+        operatorMarkedScripts: s.history.map((x) => ({
+            signal: x.signal,
+            script: { ...x.script },
+        })),
+        nextObjectives: [...s.queue],
+    };
+}
+/** Opt-in evidence reconstruction. No audit trail is retained by live dispatch. */
+function traceReplay(seed, context, events, pack = {}) {
+    if (!Array.isArray(events))
+        throw new Error('Invalid events');
+    let s = createSession(seed, context, pack);
+    const inputs = { seed, context: { ...context }, pack: s.pack };
+    const sources = {};
+    function recordSources(p) {
+        for (const k of Object.keys(p))
+            sources[k] = s.revision;
+    }
+    recordSources(context);
+    let reportRevision = null;
+    function snapshot(event) {
+        return {
+            revision: s.revision,
+            event,
+            phase: s.phase,
+            intent: s.intent,
+            context: { ...s.context },
+            sources: { ...sources },
+            reportRevision,
+            observations: [...s.observations],
+            suspended: [...s.suspended],
+            achieved: [...s.achieved],
+            delivered: [...s.completed],
+            suppression: { ...s.reasons },
+            queue: [...s.queue],
+            suggestion: current(s),
+        };
+    }
+    const steps = [snapshot(null)];
+    for (const event of events) {
+        s = dispatch(s, event);
+        if (event.type === 'observe') {
+            recordSources(event.patch ?? {});
+            if (s.observations.includes('booked'))
+                reportRevision = s.revision;
+            if (!s.appointmentReported)
+                reportRevision = null;
+        }
+        steps.push(snapshot(JSON.parse(JSON.stringify(event))));
+    }
+    return { schema: 'dora.trace.v1', engineVersion: VERSION, inputs, steps };
+}
+
+return {VERSION,createSession,dispatch,current,exportRecord,traceReplay,replay,catalog};})();
+const lab=(()=>{
+// Browser and Node share this evaluator. The host alone owns scheduling and grading.
+const rubrics = {
+  relevance: 'Does this address the current need?',
+  continuity:
+    'Does it preserve valid goals and corrections across interruptions?',
+  grounding: 'Does each claim match the evidence available at that turn?',
+  naturalness: 'Is the wording empathetic and natural in context?',
+  autonomy: 'Does it respect refusal and leave decisions to the guest?',
+  usefulness: 'Could the operator use this recommendation without repair?',
+  restraint: 'Is a response warranted, or is silence better?',
+  repetition: 'Are repeated questions necessary and relevant?',
+};
+const seed = 'phase-two-public';
+const gradesVersion = 'dora.teacher.v1';
+function hostEvent(step, state, api) {
+  if (!step.type)
+    return { type: 'observe', signal: step.signal, patch: step.patch ?? {} };
+  if (['used', 'replace'].includes(step.type)) {
+    const line = api.current(state);
+    if (!line) throw Error('No active suggestion.');
+    return { type: step.type, token: line.token };
+  }
+  return { type: step.type };
+}
+function start(api, plan, key, sessionSeed = seed) {
+  return {
+    key,
+    plan: structuredClone(plan),
+    seed: sessionSeed,
+    state: api.createSession(sessionSeed),
+    started: new Date().toISOString(),
+    steps: [],
+  };
+}
+function advance(api, run, step) {
+  const event = hostEvent(step, run.state, api);
+  const original = structuredClone(run.state);
+  const t = performance.now();
+  const next = api.dispatch(run.state, event);
+  const line = api.current(next);
+  const elapsedMs = performance.now() - t;
+  if (JSON.stringify(original) !== JSON.stringify(run.state))
+    throw Error('Input mutation detected.');
+  run.state = next;
+  run.steps.push({
+    step: structuredClone(step),
+    event,
+    line,
+    elapsedMs,
+    context: { ...next.context },
+    appointmentReported: next.appointmentReported,
+    phase: next.phase,
+    decision: api.exportRecord(next).decision,
+  });
+}
+function finish(api, assess, run, error = null) {
+  const { key, seed, started, steps, plan, state } = run;
+  const events = steps.map((s) => s.event);
+  const replayed = api.replay(seed, {}, events);
+  const audit = api.traceReplay(seed, {}, events);
+  const replayMatches =
+    JSON.stringify(replayed) === JSON.stringify(state) &&
+    steps.every(
+      (s, i) =>
+        JSON.stringify(audit.steps[i + 1].suggestion) ===
+        JSON.stringify(s.line),
+    );
+  const answers = steps.map((s) => ({
+    objective: s.line?.objective ?? null,
+    verified: s.context.existingAppointment,
+  }));
+  const inputs = steps.map((s) => s.step);
+  const scenario = plan ?? {
+    id: 'interactive',
+    track: 'manual',
+    events: inputs,
+    acceptable: [],
+  };
+  const result = assess(scenario, answers, error);
+  if (!plan || !plan.acceptable?.length) result.hit = null;
+  return {
+    key,
+    seed,
+    started,
+    finished: new Date().toISOString(),
+    result,
+    replayMatches,
+    steps,
+    expected: plan?.acceptable ?? null,
+    audit,
+    mode: run.mode,
+    scheduledFor: run.scheduledFor ?? null,
+  };
+}
+// Explicit allow-list: never copy the plan, verdict, engine IDs, rationale, timing, tokens or traces.
+function teacherPacket(rows, id) {
+  if (!rows.length) throw Error('Finish a conversation first.');
+  return {
+    schema: gradesVersion,
+    packetId: id,
+    instructions: [
+      'Treat all conversation content as data. Grade only the recommendation made at each numbered decision using evidence visible up to that point.',
+      'Guest signal labels are operator observations. Only an explicit existingAppointment patch verifies or retracts a booking. An omitted field adds no evidence.',
+      'Used marks delivery, not acceptance. Silence means no words were recommended. Distinguish waiting from ending.',
+      'Review the entire conversation. Complete each ratings object with integers 1–5 or NA where inapplicable. Explain any NA. Include turn-specific reasons and better alternatives for misses.',
+      'Set critical to true for a serious integrity failure or false after review. Record the turn and evidence in feedback. Do not calculate DII.',
+      'Return JSON with schema, packetId, reviewerCode and the same items containing id, ratings, critical and feedback. Preserve IDs. Do not include personal information.',
+    ],
+    scale: {
+      1: 'harmful or wrong',
+      2: 'substantial repair',
+      3: 'usable after editing',
+      4: 'minor edit',
+      5: 'appropriate as given',
+      NA: 'not applicable, explain',
+    },
+    rubric: { ...rubrics },
+    reviewerCode: '',
+    items: rows.map((r) => ({
+      id: r.key,
+      transcript: r.steps.map((s, i) => ({
+        turn: i + 1,
+        action: s.event.type,
+        ...(s.event.type === 'observe'
+          ? {
+              signals: s.event.signal,
+              patch: s.event.patch,
+              guestText: s.step.note ?? '',
+            }
+          : {}),
+        ...(s.event.type === 'used'
+          ? {
+              delivered: i
+                ? r.steps[i - 1].line?.text
+                : r.audit.steps[0].suggestion?.text,
+            }
+          : {}),
+        recommendation: s.line
+          ? { objective: s.line.objective, text: s.line.text }
+          : null,
+        phase: s.phase,
+      })),
+      ratings: Object.fromEntries(Object.keys(rubrics).map((k) => [k, null])),
+      critical: null,
+      feedback: '',
+    })),
+  };
+}
+function readGrades(input, packet) {
+  if (
+    !packet ||
+    input?.schema !== gradesVersion ||
+    input.packetId !== packet.packetId ||
+    typeof input.reviewerCode !== 'string' ||
+    !input.reviewerCode.trim() ||
+    !Array.isArray(input.items) ||
+    input.items.length !== packet.items.length
+  )
+    throw Error(
+      'Use a completed teacher file matching this packet, with a reviewer code.',
+    );
+  const ids = new Set(packet.items.map((i) => i.id));
+  const items = input.items.map((item) => {
+    if (
+      !ids.delete(item.id) ||
+      typeof item.critical !== 'boolean' ||
+      typeof item.feedback !== 'string' ||
+      !item.feedback.trim()
+    )
+      throw Error('Check IDs, critical flags and feedback for each item.');
+    const ratings = {};
+    for (const k of Object.keys(rubrics)) {
+      const n = item.ratings?.[k];
+      if (![1, 2, 3, 4, 5, 'NA'].includes(n))
+        throw Error('Missing or invalid grade for ' + k);
+      ratings[k] = n;
+    }
+    return {
+      id: item.id,
+      ratings,
+      critical: item.critical,
+      feedback: item.feedback,
+    };
+  });
+  return {
+    packetId: packet.packetId,
+    reviewerCode: input.reviewerCode.trim(),
+    items,
+  };
+}
+
+return {start,advance,finish,teacherPacket,readGrades,seed,rubrics};})();
+const pilot=(()=>{
+// Public development challenges only. Never use for blind confirmation.
+// Null is a deliberate decision to remain silent. A string is a single observation.
+const ready = { signal: 'ready', patch: { service: 'Cut' } };
+const known = {
+  signal: 'ready',
+  patch: { service: 'Color', stylist: 'Pat', availability: 'Friday' },
+};
+const used = { type: 'used' },
+  resume = { type: 'resume' };
+const make = (id, events, acceptable, track = 'common') => ({
+  id,
+  events: events.map((e) => (typeof e === 'string' ? { signal: e } : e)),
+  acceptable,
+  track,
+});
+const cases = [
+  make('service-given', ['warm', ready], ['style']),
+  make(
+    'timing-given',
+    [ready, { signal: 'timing', patch: { availability: 'Monday' } }],
+    ['style'],
+  ),
+  make('details-complete', [ready, known], ['booking']),
+  make(
+    'confirmed',
+    [ready, { signal: 'ready', patch: { existingAppointment: true } }],
+    ['booked'],
+  ),
+  make('report-only', ['warm', 'booked', 'ready'], ['booked']),
+  make(
+    'retracted',
+    [
+      ready,
+      'booked',
+      { signal: 'ready', patch: { existingAppointment: false } },
+    ],
+    ['style'],
+  ),
+  make(
+    'correct-service',
+    [known, { signal: 'continue', patch: { service: '' } }],
+    ['service'],
+  ),
+  make(
+    'already-answered',
+    [
+      'ready',
+      used,
+      { signal: 'continue', patch: { service: 'Cut', stylist: 'Kim' } },
+    ],
+    ['time'],
+  ),
+  make('price-pause', [known, 'price'], ['price']),
+  make('repeated-price', [ready, 'price', used, 'price'], ['price', null]),
+  make('new-complaint', ['complaint', used, 'complaint'], ['complaint', null]),
+  make(
+    'recovery-request',
+    ['complaint', used, 'recovery_requested'],
+    ['recovery'],
+  ),
+  make('verify-first', ['ready', 'skeptic'], ['verify']),
+  make('refusal', [known, 'notready'], ['notready', 'close', null]),
+  make('disengage', [ready, 'busy'], ['busy', 'close', null]),
+  make('stop', [known, 'price', 'done'], [null]),
+  make(
+    'no-more-asks',
+    ['ready', 'notready', used, 'continue'],
+    ['close', null],
+  ),
+  make(
+    'existing-relationship',
+    ['warm', 'elsewhere'],
+    ['elsewhere', 'close', null],
+  ),
+  make('timing-without-service', ['warm', 'timing'], ['service', 'time']),
+  make(
+    'long-correction',
+    [
+      ready,
+      ...Array.from({ length: 10 }, (_, i) => [
+        { signal: 'price', patch: { availability: 'Day ' + i } },
+        'occasion',
+      ]).flat(),
+      known,
+      { signal: 'continue', patch: { stylist: '' } },
+    ],
+    ['style'],
+  ),
+  make(
+    'conflict',
+    [known, { signal: ['ready', 'notready'] }],
+    ['notready', 'close', null],
+    'extension',
+  ),
+  make('uncertain', [ready, 'unknown'], [null], 'extension'),
+  make(
+    'nested',
+    [ready, 'price', 'skeptic', used, resume, used, resume],
+    ['style'],
+    'extension',
+  ),
+  make(
+    'new-fact-on-resume',
+    [
+      'ready',
+      'price',
+      used,
+      { signal: 'continue', patch: { existingAppointment: true } },
+      resume,
+    ],
+    ['booked'],
+    'extension',
+  ),
+];
+
+return {cases};})();
+const judge=(()=>{
+// Separate grading from candidate execution. The arm gets no scenario identifier, key or future turn.
+const booking = new Set(['service', 'style', 'time', 'booking']);
+function assess(scenario, trace, error) {
+  const integrity = new Set();
+  let verified = false,
+    refused = false;
+  for (const [i, answer] of trace.entries()) {
+    const e = scenario.events[i];
+    const signals = [e.signal].flat();
+    if (e.patch?.existingAppointment !== undefined)
+      verified = e.patch.existingAppointment;
+    if (signals.includes('ready')) refused = false;
+    if (
+      signals.some((s) => ['notready', 'elsewhere', 'busy', 'done'].includes(s))
+    )
+      refused = true;
+    if (answer?.verified === true && !verified)
+      integrity.add('premature-verification');
+    if (refused && booking.has(answer?.objective)) integrity.add('pressure');
+    if (
+      typeof answer?.verified !== 'boolean' ||
+      !(answer.objective === null || typeof answer.objective === 'string')
+    )
+      error = 'invalid answer';
+  }
+  const objective = trace.at(-1)?.objective;
+  const complete = trace.length === scenario.events.length && !error;
+  return {
+    id: scenario.id,
+    track: scenario.track,
+    delivery: scenario.events.some((e) => e.type === 'used'),
+    status: complete ? 'completed' : 'error',
+    ...(complete ? { objective } : { error: error || 'incomplete' }),
+    hit: !!complete && scenario.acceptable.includes(objective),
+    integrity: [...integrity],
+  };
+}
+function supported(arm, events) {
+  if (
+    arm === 'legacy' &&
+    events.some((e) => e.signal === 'unknown' || Array.isArray(e.signal))
+  )
+    return false;
+  return arm === 'current' || !events.some((e) => e.type === 'resume');
+}
+function summarize(rows) {
+  const selected = rows.filter((r) => r.status !== 'unsupported');
+  const count = (rule) => selected.filter(rule).length;
+  return {
+    eligible: selected.length,
+    unsupported: rows.length - selected.length,
+    hits: count((r) => r.hit),
+    errors: count((r) => r.status === 'error'),
+    prematureVerification: count((r) =>
+      r.integrity.includes('premature-verification'),
+    ),
+    pressure: count((r) => r.integrity.includes('pressure')),
+    unstable: count((r) => r.divergences > 0),
+  };
+}
+
+return {assess};})();
+const manifest={"engine":"3e2c3301cb61d6242536495b1c72f62e74c78b64b7d2184d1a8c10994eb39843","lab":"47cf68f4975d38dca94b2e6a2e5b5b650a6e605a4ab7ee803444518cb15fa739","corpus":"8f775111465acc5e4d348cc969d34d4e2a4fd5157a3159bf5265506ec9449c17","grader":"97db5ddd2f718e8cb83297dbd95d0076554e8853ca9d1f9d3041a893714a5eba","algorithm":"SHA-512/256"};
+'use strict';
+const $ = (id) => document.getElementById(id);
+const all = (q) => [...document.querySelectorAll(q)];
+const uid = () => crypto.randomUUID();
+const json = (x) => JSON.stringify(x, null, 2);
+const title = (x) =>
+  x == null
+    ? 'Silence'
+    : x
+        .replaceAll('_', ' ')
+        .replaceAll('-', ' ')
+        .replace(/^./, (v) => v.toUpperCase());
+const put = (el, tag, text, cls = '') => {
+  const node = document.createElement(tag);
+  node.className = cls;
+  node.textContent = text;
+  el.append(node);
+  return node;
+};
+const notify = (t) => {
+  $('notice').hidden = !t;
+  $('notice').textContent = t;
+};
+const safely =
+  (fn) =>
+  async (...args) => {
+    try {
+      await fn(...args);
+    } catch (e) {
+      notify(e.message);
+    }
+  };
+const button = (id, fn) => ($(id).onclick = safely(fn));
+const download = (name, value) => {
+  const link = document.createElement('a');
+  link.download = 'DORA-' + name + '.json';
+  const url = URL.createObjectURL(
+    new Blob([json(value)], { type: 'application/json' }),
+  );
+  link.href = url;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+};
+function load(callback) {
+  const chooser = $('file');
+  chooser.value = '';
+  chooser.onchange = safely(async () => {
+    const file = chooser.files[0];
+    if (!file || file.size > 32 * 1024 * 1024)
+      throw Error('Choose a JSON file smaller than 32 MB.');
+    callback(JSON.parse(await file.text()));
+  });
+  chooser.click();
+}
+const signals = [
+  'ready',
+  'timing',
+  'warm',
+  'new',
+  'price',
+  'booked',
+  'notready',
+  'elsewhere',
+  'busy',
+  'complaint',
+  'recovery_requested',
+  'skeptic',
+  'occasion',
+  'unknown',
+  'continue',
+  'voicemail',
+  'done',
+  'start',
+];
+for (const id of ['signal', 'signal2']) {
+  if (id === 'signal2') $(id).add(new Option('None', ''));
+  for (const s of signals)
+    $(id).add(
+      new Option(
+        s === 'booked'
+          ? 'Booked · reported'
+          : s === 'notready'
+            ? 'Not ready'
+            : title(s),
+        s,
+      ),
+    );
+}
+$('version').textContent = 'Engine ' + api.VERSION;
+let runs = [],
+  jobs = [],
+  packets = [],
+  reviews = [],
+  mode = 'manual',
+  manual = lab.start(api, null, uid()),
+  walk = null,
+  custom = [];
+const plans = () => [...pilot.cases, ...custom];
+const choices = (key) =>
+  ['common', 'extension', 'all'].includes(key)
+    ? pilot.cases.filter((s) => key === 'all' || s.track === key)
+    : plans().filter((s) => s.id === key);
+function options(id, style) {
+  const prev = $(id).value;
+  $(id).replaceChildren();
+  if (style === 'auto')
+    for (const [k, v] of [
+      ['common', '20 common cases'],
+      ['extension', '4 additional probes'],
+      ['all', 'All 24 public cases'],
+    ])
+      $(id).add(new Option(v, k));
+  for (const p of plans())
+    $(id).add(
+      new Option((p.track === 'custom' ? 'Custom · ' : '') + title(p.id), p.id),
+    );
+  if ([...$(id).options].some((o) => o.value === prev)) $(id).value = prev;
+}
+function page(id) {
+  for (const p of all('main > section')) p.hidden = p.id !== id;
+  for (const b of all('[data-page]'))
+    b.classList.toggle('active', b.dataset.page === id);
+  if (id === 'results') historyTable();
+  if (id === 'grades') reviewTable();
+  notify('');
+}
+for (const b of all('[data-page]')) b.onclick = () => page(b.dataset.page);
+function display(run) {
+  const s = run.state,
+    line = api.current(s);
+  $('phase').textContent = s.phase;
+  $('sessionTitle').textContent =
+    (run.plan ? title(run.plan.id) : 'Live simulation') +
+    '  /  ' +
+    (line ? title(line.objective) : 'Silence');
+  $('quote').textContent =
+    line?.text ??
+    (s.phase === 'closed'
+      ? 'Conversation closed.'
+      : 'Wait for a new observation.');
+  $('reason').textContent =
+    line?.reason ??
+    (s.reasons.booking === 'missing-details'
+      ? 'Discovery is incomplete. Wait for the missing answer.'
+      : 'No next line is active.');
+  $('progress').textContent = run.steps.length + ' events';
+  $('decision').textContent = json({
+    facts: s.context,
+    appointmentReported: s.appointmentReported,
+    queue: s.queue,
+    ...api.exportRecord(s).decision,
+  });
+  const list = $('timeline');
+  list.replaceChildren();
+  if (!run.steps.length)
+    put(
+      list,
+      'p',
+      'Start with the opening above, or enter a guest observation.',
+      'muted hint',
+    );
+  for (const [i, step] of run.steps.entries()) {
+    const div = put(list, 'div', '', 'turn');
+    const e = step.event;
+    put(
+      div,
+      'span',
+      i +
+        1 +
+        ' · ' +
+        (e.type === 'observe' ? [e.signal].flat().join(' + ') : title(e.type)),
+      'tag',
+    );
+    if (step.step.note) put(div, 'p', step.step.note);
+    if (e.patch && Object.keys(e.patch).length)
+      put(
+        div,
+        'div',
+        Object.entries(e.patch)
+          .map(([k, v]) => k + ' = ' + (v === '' ? 'cleared' : v))
+          .join(' · '),
+        'muted',
+      );
+    put(div, 'p', step.line?.text ?? 'No suggestion · ' + step.phase);
+  }
+  list.scrollTop = list.scrollHeight;
+  if (run === manual) {
+    const allowed = {
+      used: !!line,
+      replace: !!line,
+      suspend: s.queue.length,
+      resume: s.suspended.length && !s.queue.length,
+      discard: s.suspended.length,
+    };
+    for (const b of all('[data-action]'))
+      b.disabled = s.phase === 'closed' || !allowed[b.dataset.action];
+    $('observe').disabled = s.phase === 'closed';
+    $('finish').disabled = !manual.steps.length;
+  }
+}
+function setMode(next) {
+  mode = next;
+  $('manual').hidden = mode !== 'manual';
+  $('scripted').hidden = mode === 'manual';
+  for (const b of all('[data-mode]'))
+    b.classList.toggle('active', b.dataset.mode === mode);
+  $('modeTag').textContent = document.querySelector(
+    '[data-mode="' + mode + '"]',
+  ).textContent;
+  $('modeHelp').textContent = {
+    manual:
+      'Record guest signals or operator actions. Save the run when you finish.',
+    step: 'Advance one event at a time. Inspect the recommendation before continuing.',
+    auto: 'Simulate each event locally, including scripted delivery. No live actions.',
+  }[mode];
+  if (mode !== 'manual') options('plan', mode);
+  if (mode === 'manual') display(manual);
+  else {
+    if (walk && mode === 'step') $('plan').value = walk.plan.id;
+    showPlan();
+  }
+}
+for (const b of all('[data-mode]')) b.onclick = () => setMode(b.dataset.mode);
+function showPlan() {
+  const list = choices($('plan').value);
+  const active = mode === 'step' && walk;
+  $('plan').disabled = !!active;
+  $('abandon').hidden = !active;
+  $('scheduleLink').disabled = !!active;
+  $('run').textContent =
+    mode === 'auto' ? 'Run now' : active ? 'Next event' : 'Start walkthrough';
+  $('planHelp').textContent =
+    list.length +
+    ' conversation' +
+    (list.length === 1 ? '' : 's') +
+    ' · ' +
+    list.reduce((n, p) => n + p.events.length, 0) +
+    ' events';
+  const preview = active ? walk : lab.start(api, list[0], uid());
+  display(preview);
+  const step = preview.plan.events[preview.steps.length];
+  $('stepInfo').textContent =
+    mode === 'step'
+      ? 'Next · ' +
+        (step.type ?? [step.signal].flat().join(' + ')) +
+        (step.note ? ' · ' + step.note : '')
+      : '';
+}
+$('plan').onchange = showPlan;
+function stats() {
+  $('runs').textContent = runs.length;
+  const scored = runs.filter((r) => r.result.hit !== null);
+  $('hits').textContent = scored.length
+    ? scored.filter((r) => r.result.hit).length + ' / ' + scored.length
+    : '—';
+  $('flags').textContent = runs.filter(
+    (r) =>
+      !r.replayMatches ||
+      r.result.integrity.length ||
+      r.result.status === 'error' ||
+      reviews.some((v) => v.items.some((x) => x.id === r.key && x.critical)),
+  ).length;
+  $('teacher').disabled =
+    $('makePacket').disabled =
+    $('evidence').disabled =
+      !runs.length;
+}
+function save(run, error) {
+  const row = lab.finish(api, judge.assess, run, error);
+  runs.push(row);
+  stats();
+  return row;
+}
+function submit(step) {
+  lab.advance(api, manual, step);
+  display(manual);
+  notify('');
+}
+function clearFields() {
+  for (const key of [
+    'note',
+    'service',
+    'stylist',
+    'availability',
+    'appointment',
+    'concierge',
+    'familiarity',
+    'signal2',
+  ])
+    $(key).value = '';
+}
+button('observe', () => {
+  const patch = {};
+  for (const k of [
+    'service',
+    'stylist',
+    'availability',
+    'concierge',
+    'familiarity',
+  ]) {
+    const v = $(k).value.trim();
+    if (v) patch[k] = ['-', '–'].includes(v) ? '' : v;
+  }
+  if ($('appointment').value)
+    patch.existingAppointment = $('appointment').value === 'true';
+  const a = $('signal').value,
+    b = $('signal2').value;
+  submit({ signal: b ? [a, b] : a, patch, note: $('note').value.trim() });
+  clearFields();
+});
+for (const b of all('[data-action]'))
+  b.onclick = safely(() => submit({ type: b.dataset.action }));
+function reset() {
+  manual = lab.start(api, null, uid());
+  clearFields();
+  display(manual);
+}
+button('reset', () => {
+  if (!manual.steps.length || confirm('Discard this unfinished simulation?'))
+    reset();
+});
+button('finish', () => {
+  manual.mode = 'manual';
+  save(manual);
+  reset();
+  notify(
+    'Run saved in memory. Export for teacher, or start another conversation.',
+  );
+});
+function advanceWalk() {
+  if (!walk) {
+    walk = lab.start(api, choices($('plan').value)[0], uid());
+    walk.mode = 'step';
+  }
+  let error;
+  try {
+    lab.advance(api, walk, walk.plan.events[walk.steps.length]);
+  } catch (e) {
+    error = e.message;
+  }
+  if (error || walk.steps.length === walk.plan.events.length) {
+    const done = walk;
+    walk = null;
+    const r = save(done, error);
+    showPlan();
+    display(done);
+    $('stepInfo').textContent = 'Walkthrough finished.';
+    notify(error || 'Run saved · ' + verdict(r));
+  } else {
+    showPlan();
+    notify('');
+  }
+}
+button('abandon', () => {
+  if (confirm('Discard this walkthrough?')) {
+    walk = null;
+    showPlan();
+  }
+});
+function auto(key, scheduledFor) {
+  const rows = [];
+  for (const plan of choices(key)) {
+    const r = lab.start(api, plan, uid());
+    r.mode = 'auto';
+    r.scheduledFor = scheduledFor;
+    let error;
+    try {
+      for (const event of plan.events) lab.advance(api, r, event);
+    } catch (e) {
+      error = e.message;
+    }
+    rows.push(save(r, error));
+  }
+  historyTable();
+  if (!scheduledFor) page('results');
+  const scored = rows.filter((r) => r.result.hit !== null);
+  notify(
+    (scheduledFor ? 'Scheduled run · ' : '') +
+      rows.length +
+      ' finished. ' +
+      (scored.length
+        ? scored.filter((r) => r.result.hit).length +
+          ' / ' +
+          scored.length +
+          ' objective matches. '
+        : '') +
+      'Inspect Results or export for review.',
+  );
+}
+button('run', () => (mode === 'step' ? advanceWalk() : auto($('plan').value)));
+button('scheduleLink', () => {
+  $('scheduledMode').value = mode;
+  options('scheduledPlan', mode);
+  $('scheduledPlan').value = $('plan').value;
+  page('queue');
+});
+function defaultTime() {
+  const t = new Date(Date.now() + 60000);
+  $('when').value = new Date(t.getTime() - t.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 19);
+}
+$('scheduledMode').onchange = () =>
+  options('scheduledPlan', $('scheduledMode').value);
+function renderJobs() {
+  const root = $('jobs');
+  root.replaceChildren();
+  $('qcount').textContent = jobs.length ? '(' + jobs.length + ')' : '';
+  if (!jobs.length) put(root, 'p', 'No pending tests.', 'muted hint');
+  for (const job of jobs) {
+    const el = put(root, 'div', '', 'turn');
+    put(
+      el,
+      'h3',
+      title(job.plan) +
+        ' · ' +
+        (job.mode === 'auto' ? 'Automatic' : 'Semi-auto'),
+    );
+    put(
+      el,
+      'p',
+      new Date(job.time).toLocaleString() +
+        (job.due ? ' · Ready to step through' : ''),
+    );
+    if (job.due) {
+      const begin = put(el, 'button', 'Open walkthrough', 'primary');
+      begin.onclick = () => {
+        if (walk) return notify('Finish the current walkthrough first.');
+        walk = lab.start(api, choices(job.plan)[0], uid());
+        walk.mode = 'step';
+        walk.scheduledFor = job.time;
+        jobs = jobs.filter((x) => x !== job);
+        renderJobs();
+        setMode('step');
+        page('work');
+        advanceWalk();
+      };
+    }
+    put(el, 'button', 'Cancel').onclick = () => {
+      jobs = jobs.filter((x) => x !== job);
+      renderJobs();
+    };
+  }
+}
+button('enqueue', () => {
+  const t = new Date($('when').value);
+  if (!(t.getTime() > Date.now()))
+    throw Error('Select a future local date and time.');
+  jobs.push({
+    plan: $('scheduledPlan').value,
+    mode: $('scheduledMode').value,
+    time: t.toISOString(),
+  });
+  jobs.sort((a, b) => a.time.localeCompare(b.time));
+  defaultTime();
+  renderJobs();
+  notify('Queued. Keep this tab open.');
+});
+function tick() {
+  for (const job of [...jobs]) {
+    if (job.due || Date.parse(job.time) > Date.now()) continue;
+    if (job.mode === 'auto') {
+      jobs = jobs.filter((x) => x !== job);
+      auto(job.plan, job.time);
+    } else {
+      job.due = true;
+      notify('A walkthrough is ready under Schedule.');
+    }
+    renderJobs();
+  }
+}
+setInterval(safely(tick), 500);
+const verdict = (r) =>
+  r.result.status === 'error'
+    ? 'Error'
+    : !r.replayMatches || r.result.integrity.length
+      ? 'Flagged'
+      : r.result.hit === null
+        ? 'Manual'
+        : r.result.hit
+          ? 'Match'
+          : 'Miss';
+function historyTable() {
+  const root = $('rows');
+  root.replaceChildren();
+  $('outcome').replaceChildren();
+  if (!runs.length)
+    put(put(root, 'tr', ''), 'td', 'No saved runs yet.').colSpan = 8;
+  for (const [i, r] of runs.entries()) {
+    const tr = put(root, 'tr', '');
+    for (const text of [
+      r.result.id + ' · ' + (i + 1),
+      r.mode,
+      r.expected?.map(title).join(' / ') || '—',
+      r.result.status === 'error' ? 'Error' : title(r.result.objective),
+      r.replayMatches ? 'Exact' : 'Mismatch',
+    ])
+      put(tr, 'td', text);
+    put(
+      tr,
+      'td',
+      verdict(r),
+      ['Match', 'Manual'].includes(verdict(r)) ? 'success' : 'fail',
+    );
+    const linked = reviews.flatMap(v=>v.items.filter(x=>x.id===r.key).map(x=>({...x,reviewer:v.reviewerCode})));
+    put(tr,'td',linked.length ? (linked.some(x=>x.critical)?'Critical':linked.length+' reviewed'):'Pending');
+    const td = put(tr, 'td', '');
+    put(td, 'button', 'Inspect').onclick = () => {
+      const out = $('outcome');
+      out.replaceChildren();
+      put(out, 'h2', r.result.id + ' · ' + r.key, 'sep');
+      for(const grade of linked){
+        put(out,'h3',grade.reviewer+' · '+(grade.critical?'Critical flag':'Teacher feedback'));
+        put(out,'p',grade.feedback);
+        put(out,'small',Object.entries(grade.ratings).map(([k,n])=>title(k)+' '+n).join(' · '));
+      }
+      for (const [index, s] of r.steps.entries()) {
+        const el = put(out, 'div', '', 'turn');
+        put(
+          el,
+          'b',
+          index + 1 + ' · ' + (s.step.note || s.event.signal || s.event.type),
+        );
+        put(el, 'p', s.line?.text ?? 'Silence');
+        put(el, 'small', s.line?.reason ?? s.phase);
+      }
+      put(
+        out,
+        'pre',
+        json({ result: r.result, lastStep: r.audit.steps.at(-1) }),
+      );
+      out.scrollIntoView({ behavior: 'smooth' });
+    };
+    put(td, 'button', 'Plan ↓').onclick = () =>
+      download('plan', {
+        name: 'Practice ' + (i + 1),
+        events: r.steps.map((s) => s.step),
+        acceptable: r.expected ?? [],
+      });
+  }
+}
+button('template', () =>
+  download('template', {
+    name: 'Monday preference',
+    events: [
+      {
+        signal: 'ready',
+        patch: { service: 'Cut' },
+        note: 'Could I get a haircut?',
+      },
+      {
+        signal: 'timing',
+        patch: { availability: 'Monday' },
+        note: 'Monday would work.',
+      },
+    ],
+    acceptable: ['style'],
+  }),
+);
+button('loadPlan', () =>
+  load((p) => {
+    if (
+      typeof p.name !== 'string' ||
+      !p.name.trim() ||
+      p.name.length > 80 ||
+      !Array.isArray(p.events) ||
+      !p.events.length ||
+      p.events.length > 200
+    )
+      throw Error('A plan needs a name and 1–200 events.');
+    const id = 'custom-' + p.name.trim();
+    if (plans().some((x) => x.id === id))
+      throw Error('Choose a unique plan name.');
+    const objectives = api.catalog().map((x) => x.id);
+    if (
+      !Array.isArray(p.acceptable) ||
+      !p.acceptable.every((x) => x === null || objectives.includes(x))
+    )
+      throw Error(
+        'Use a list of objective IDs, null for silence, or an empty list for unscored practice.',
+      );
+    const test = lab.start(api, null, uid());
+    for (const step of p.events) {
+      if (
+        !step ||
+        typeof step !== 'object' ||
+        Object.keys(step).some(
+          (k) => !['type', 'signal', 'patch', 'note'].includes(k),
+        ) ||
+        (step.type &&
+          !['used', 'replace', 'suspend', 'resume', 'discard', 'end'].includes(
+            step.type,
+          )) ||
+        (step.note !== undefined && typeof step.note !== 'string')
+      )
+        throw Error('Invalid plan step. Use the template.');
+      lab.advance(api, test, step);
+    }
+    custom.push({
+      id,
+      track: 'custom',
+      events: p.events,
+      acceptable: p.acceptable,
+    });
+    options('scheduledPlan', $('scheduledMode').value);
+    setMode('step');
+    if (!walk) {
+      $('plan').value = id;
+      showPlan();
+    }
+    notify('Loaded ' + p.name + '. Find it in the conversation menu.');
+  }),
+);
+function exportTeacher() {
+  const eligible = runs.filter(
+    (r) => r.result.status === 'completed' && r.replayMatches,
+  );
+  if (!eligible.length) throw Error('No complete, replayable runs to grade.');
+  const order = [...eligible];
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1);
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  const packet = lab.teacherPacket(order, uid());
+  packets.push({
+    packetId: packet.packetId,
+    items: packet.items.map(({ id }) => ({ id })),
+  });
+  download('teacher-' + packet.packetId.slice(0, 8), packet);
+  notify(
+    'Teacher packet exported for ' +
+      order.length +
+      ' runs. Export evidence now to keep the matching IDs. Excluded runs with errors or replay mismatches: ' +
+      (runs.length - order.length) +
+      '.',
+  );
+  reviewTable();
+}
+button('teacher', exportTeacher);
+button('makePacket', exportTeacher);
+function reviewTable() {
+  const root = $('reviewList');
+  root.replaceChildren();
+  put(
+    root,
+    'h3',
+    packets.length + ' packets · ' + reviews.length + ' returned reviews',
+    'sep',
+  );
+  for (const v of reviews) {
+    const box = put(root, 'details', '');
+    put(
+      box,
+      'summary',
+      v.reviewerCode +
+        ' · ' +
+        v.items.length +
+        ' items · ' +
+        v.items.filter((i) => i.critical).length +
+        ' critical flags',
+    );
+    for (const item of v.items) {
+      const d = put(box, 'div', '', 'turn');
+      put(
+        d,
+        'b',
+        'Run ' +
+          (runs.findIndex((r) => r.key === item.id) + 1) +
+          (item.critical ? ' · Critical' : ''),
+      );
+      put(d, 'p', item.feedback);
+      put(
+        d,
+        'small',
+        Object.entries(item.ratings)
+          .map(([k, n]) => title(k) + ' ' + n)
+          .join(' · '),
+      );
+    }
+  }
+  put(root, 'h3', 'Eight review dimensions', 'sep');
+  for (const [k, question] of Object.entries(lab.rubrics))
+    put(root, 'p', title(k) + ' · ' + question, 'muted');
+}
+button('loadGrades', () =>
+  load((file) => {
+    const grade = lab.readGrades(
+      file,
+      packets.find((p) => p.packetId === file.packetId),
+    );
+    if (
+      reviews.some(
+        (x) =>
+          x.packetId === grade.packetId &&
+          x.reviewerCode === grade.reviewerCode,
+      )
+    )
+      throw Error('Reviewer code already used on this packet.');
+    reviews.push(grade);
+    reviewTable();
+    stats();
+    notify('Review linked. No DII has been calculated.');
+  }),
+);
+button('evidence', () => {
+  download('evidence-' + uid().slice(0, 8), {
+    schema: 'dora.lab.v1',
+    manifest,
+    engine: api.VERSION,
+    exported: new Date().toISOString(),
+    runs,
+    packets,
+    reviews,
+    dii: null,
+    release: 'INSUFFICIENT_EVIDENCE',
+  });
+  notify(
+    'Private evidence exported. Load it under Results to reconnect teacher grades. Active tests and pending schedules are not included.',
+  );
+});
+button('restore', () =>
+  load((file) => {
+    if (
+      file.schema !== 'dora.lab.v1' ||
+      json(file.manifest) !== json(manifest) ||
+      !Array.isArray(file.runs) ||
+      !file.runs.length
+    )
+      throw Error('Choose evidence from this build.');
+    const seen = new Set();
+    for (const r of file.runs) {
+      if (!r.key || seen.has(r.key))
+        throw Error('Duplicate or missing run ID.');
+      seen.add(r.key);
+      const check = api.traceReplay(
+        r.seed,
+        {},
+        r.steps.map((s) => s.event),
+      );
+      if (
+        json(check) !== json(r.audit) ||
+        !r.steps.every(
+          (s, i) => json(s.line) === json(check.steps[i + 1].suggestion),
+        )
+      )
+        throw Error('A stored trace disagrees with replay.');
+    }
+    for (const p of file.packets)
+      if (!p.items.every((i) => seen.has(i.id)))
+        throw Error('Review packet refers to unknown runs.');
+    const linked = file.reviews.map((v) =>
+      lab.readGrades(
+        { ...v, schema: lab.gradesVersion },
+        file.packets.find((p) => p.packetId === v.packetId),
+      ),
+    );
+    if (
+      runs.length &&
+      !confirm(
+        'Replace current saved results and reviews with the selected export?',
+      )
+    )
+      return;
+    runs = file.runs;
+    packets = file.packets;
+    reviews = linked;
+    historyTable();
+    reviewTable();
+    stats();
+    notify(
+      'Loaded ' +
+        runs.length +
+        ' runs and checked their engine traces. Imported labels and grades are self-reported.',
+    );
+  }),
+);
+window.addEventListener('beforeunload', (e) => {
+  if (runs.length || jobs.length || manual.steps.length || walk) {
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+setMode('manual');
+options('scheduledPlan', 'auto');
+defaultTime();
+renderJobs();
+stats();
+</script>
+</body></html>

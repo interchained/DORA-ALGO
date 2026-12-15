@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>DORA · Evaluation lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f2ee;color:#212320;font:15px/1.47 system-ui,sans-serif;--gold:#f1cb73;--muted:#63655e;--line:#dedfd8;--ink:#1b211f}
+header{background:var(--ink);color:white}.bar,main{width:min(1280px,94vw);margin:auto}
+.bar,.row,nav,.head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.bar{min-height:78px;padding:14px 0}.brand{font-weight:750;letter-spacing:4px;font-size:22px}.sub{font-size:13px;color:#c8c9bd}.grow{flex:1}.badge,.tag,.cap{font:600 11px/1.3 ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase}.badge{color:#a4e1c1}.tag{background:#f2efe3;padding:6px 10px;border-radius:5px;color:#625337}.cap{color:#78612d}
+main{padding:26px 0 50px}.head{margin-bottom:20px}h1,h2,h3,p{margin:0}h1{font:normal 36px/1.25 Georgia,serif}h2{font-size:17px}h3{font-size:14px}p{margin:6px 0 12px}.muted,small{color:var(--muted);font-size:13px}
+button,input,select,textarea{font:inherit;color:inherit;border-radius:7px;border:1px solid #d3d5ce;background:white;padding:10px 12px;min-width:0}
+button{cursor:pointer;color:#26342e;font-weight:600;font-size:13px;transition:background .15s}button:hover{background:#f4f1e7}button:disabled{opacity:.48;cursor:default}button:focus-visible,input:focus,select:focus,textarea:focus{outline:2px solid #b5832c;outline-offset:2px}
+.gold{background:var(--gold);border-color:var(--gold);color:#29220f}.gold:hover{background:#ffdf96}
+.primary{background:#243c32;color:white;border-color:#243c32}.primary:hover{background:#345545}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+input,textarea,select{width:100%;font-size:14px}textarea{resize:vertical}nav{gap:4px;border-bottom:1px solid #cdd0c8;margin-bottom:18px}
+nav button{border:0;border-radius:0;background:none;padding:12px 17px;border-bottom:3px solid transparent;color:#616860}
+nav button.active{color:#162e23;border-color:#aa7723}section[hidden], [hidden]{display:none!important}
+.grid{display:grid;grid-template-columns:minmax(290px,.82fr) minmax(0,1.5fr);gap:18px;align-items:start}
+.box{padding:21px;border:1px solid var(--line);background:#fff;border-radius:13px;box-shadow:0 3px 8px #191b1710}.stack{display:grid;gap:16px;min-width:0}
+.tabs{display:flex;gap:3px;background:#efefeb;border-radius:8px;padding:4px;margin-top:14px}
+.tabs button{border:0;background:none;flex:1;padding:9px 4px}.tabs button.active{background:#fff;box-shadow:0 2px 4px #0001}
+fieldset{padding:0;border:none;min-width:0;margin:0}details{margin-top:14px}summary{cursor:pointer;font-weight:600;font-size:13px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:9px}.wide{width:100%;margin-top:12px}.sep{padding-top:14px;margin-top:16px;border-top:1px solid var(--line)}
+.hero{background:#1d2e28;color:white;border:none;padding:25px}.hero .cap{color:var(--gold)}.hero .muted{color:#c5d0c9}
+.quote{font:normal 24px/1.4 Georgia,serif;margin:17px 0 12px;overflow-wrap:anywhere}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 20px}
+.stat{background:white;padding:16px 20px}.stat strong{display:block;font-size:24px;font-weight:600}.stat small{display:block}.success{color:#146347}.fail{color:#a03923}
+#timeline{max-height:380px;overflow:auto;margin-top:12px}.turn{border-top:1px solid var(--line);padding:13px 0;font-size:14px;overflow-wrap:anywhere}.turn .tag{display:inline-block;margin:0 7px 6px 0}.turn p{margin:4px 0}
+#notice{margin:0 0 16px;padding:10px 14px;border-left:4px solid #b6882e;background:#fff7e3;font-size:14px;overflow-wrap:anywhere}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;text-align:left}th,td{padding:11px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{font-size:12px;color:var(--muted)}pre{white-space:pre-wrap;word-break:break-word;font-size:12px;max-height:340px;overflow:auto;background:#f4f5f0;padding:12px}
+footer{margin-top:22px;color:#666c64;font-size:12px}#outcome{overflow-wrap:anywhere}.actions{margin-top:16px}.actions button{flex:1;white-space:nowrap}.hint{margin-top:10px}.step{padding:10px 0}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stat{padding:9px 12px}.box{padding:16px}nav button{padding:10px}.bar .sub{display:none}.bar{min-height:64px}h1{font-size:29px}.quote{font-size:21px}.stack{gap:10px}.head button{flex-grow:1}.bar .badge{font-size:10px}main{padding-top:15px}}
+</style></head><body>
+<header><div class="bar">
+<svg aria-hidden="true" viewBox="0 0 48 32" width="44" fill="none" stroke="#f1cb73" stroke-width="2"><path d="M2 16Q24 -11 46 16Q24 43 2 16Z"/><circle cx="24" cy="16" r="10"/><circle cx="24" cy="16" r="3" fill="#f1cb73"/></svg>
+<span class="brand">DORA</span><span class="sub">/ &nbsp; INTERCHAINED RESEARCH</span><span class="grow"></span><span class="badge">● &nbsp;Offline</span><span class="sub" id="version"></span>
+</div></header>
+<main>
+<div class="head"><div class="grow"><div class="cap">Conversation testing</div><h1>Evaluation lab</h1></div>
+<button id="evidence">Export evidence</button><button class="gold" id="teacher">Export for teacher ↓</button></div>
+<div class="stats">
+<div class="stat"><small>Finished runs</small><strong id="runs">0</strong></div>
+<div class="stat"><small>Objective matches</small><strong id="hits">—</strong></div>
+<div class="stat"><small>Review flags</small><strong id="flags">0</strong></div>
+<div class="stat"><small>DII · approval pending</small><strong>Unscored</strong></div>
+</div>
+<nav><button data-page="work" class="active">Run tests</button><button data-page="queue">Schedule <span id="qcount"></span></button><button data-page="results">Results</button><button data-page="grades">Teacher review</button></nav>
+<div id="notice" role="status" hidden></div>
+<section id="work" class="grid">
+<div class="box">
+<div class="row"><h2 class="grow">Test controls</h2><span class="tag" id="modeTag">Manual</span></div>
+<div class="tabs"><button data-mode="manual" class="active">Manual</button><button data-mode="step">Semi-auto</button><button data-mode="auto">Automatic</button></div>
+<p id="modeHelp" class="muted"></p>
+<div id="manual">
+<label for="note">Guest message · optional</label><textarea rows="2" id="note" placeholder="I’d like a cut on Monday."></textarea>
+<div class="duo"><div><label for="signal">Observation</label><select id="signal"></select></div>
+<div><label for="signal2">Additional signal</label><select id="signal2"></select></div></div>
+<details id="facts"><summary>Supply or correct facts</summary>
+<label for="service">Service</label><input id="service" placeholder="Cut">
+<label for="stylist">Stylist preference</label><input id="stylist" placeholder="A name or explicit flexibility">
+<label for="availability">Availability</label><input id="availability" placeholder="Monday">
+<small>Blank keeps prior facts. Enter – or - to clear a field.</small>
+<label for="appointment">Host appointment evidence</label><select id="appointment"><option value="">No update</option><option value="true">Verified by host</option><option value="false">Retract / correct</option></select>
+<label for="concierge">Concierge access</label><select id="concierge"><option value="">No update</option><option>known</option><option>provided</option><option>declined</option><option>unknown</option></select>
+<label for="familiarity">Familiarity</label><select id="familiarity"><option value="">No update</option><option>host</option><option>cohost</option><option>both</option><option>new</option><option>unknown</option></select>
+</details>
+<button id="observe" class="primary wide">Apply observation</button>
+<div class="row actions"><button data-action="used">Mark used</button><button data-action="replace">Replace</button></div>
+<div class="row actions"><button data-action="suspend">Suspend</button><button data-action="resume">Resume</button><button data-action="discard">Discard</button></div>
+<div class="row actions"><button id="finish" class="gold">Finish &amp; save run</button><button id="reset">Reset</button></div>
+</div>
+<div id="scripted" hidden>
+<label for="plan">Conversation or suite</label><select id="plan"></select>
+<p id="planHelp" class="muted"></p>
+<div class="row actions"><button class="primary" id="run">Run now</button><button id="scheduleLink">Schedule</button></div>
+<div id="stepInfo" class="step"></div>
+<button id="abandon" hidden>Stop walkthrough</button>
+</div>
+<details class="sep"><summary>Import custom conversations</summary>
+<p class="muted">Use the template to write a plan, or export a finished manual run from Results. Use fictional details only.</p>
+<div class="row"><button id="template">Template ↓</button><button id="loadPlan">Load JSON</button></div></details>
+</div>
+<div class="stack"><div class="box hero">
+<div class="row"><div class="cap grow" id="sessionTitle">Live simulation</div><span class="badge" id="phase"></span></div>
+<div id="quote" class="quote"></div><div id="reason" class="muted"></div>
+</div>
+<div class="box"><div class="row"><h2 class="grow">Conversation</h2><span id="progress" class="tag"></span></div>
+<div id="timeline"></div>
+<details class="sep"><summary>Decision evidence</summary><pre id="decision"></pre></details>
+</div>
+</div>
+</section>
+<section id="queue" class="grid" hidden>
+<div class="box"><h2>Schedule a test</h2>
+<label for="scheduledPlan">Conversation or suite</label><select id="scheduledPlan"></select>
+<label for="scheduledMode">Playback</label><select id="scheduledMode"><option value="auto">Automatic</option><option value="step">Semi-auto · wait for me</option></select>
+<label for="when">Start in local time</label><input id="when" type="datetime-local" step="1">
+<button class="primary wide" id="enqueue">Add to queue</button>
+<p class="muted hint">Keep this tab open and the device awake. A sleeping tab checks overdue runs when it wakes. Refreshing clears the queue. No messages are sent.</p>
+</div>
+<div class="box"><h2>Upcoming runs</h2><div id="jobs"></div></div></section>
+<section id="results" class="box" hidden><div class="row"><h2 class="grow">Run history</h2><button id="restore">Load evidence</button></div><p class="muted">Open a run to inspect its transcript and replay. Export any run as a reusable test plan.</p>
+<div class="scroll"><table><thead><tr><th>Conversation</th><th>Mode</th><th>Expected</th><th>Actual</th><th>Replay</th><th>Result</th><th>Teacher</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div><div id="outcome"></div></section>
+<section id="grades" class="box" hidden>
+<h2>Teacher review</h2><p>Export a packet with randomized IDs and no answer key. Give the JSON to your teacher. Ask for the completed JSON back, then load it here.</p>
+<p class="muted">Save your evidence file before leaving. To resume later, load it under Results first. A teacher can return multiple independent reviews using distinct reviewer codes.</p>
+<div class="row"><button id="makePacket" class="gold">Export for teacher ↓</button><button id="loadGrades">Load graded JSON</button></div>
+<div id="reviewList"></div>
+</section>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<footer>Simulation only · Use fictional data. Guest text is a note. You supply the signals. Nothing leaves this page unless you export it. Save evidence before refreshing. Teacher ratings are separate from outcomes and delivery.</footer>
+</main>
+<script>/*BUNDLE*/</script>
+</body></html>
